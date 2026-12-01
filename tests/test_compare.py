@@ -4,10 +4,17 @@ import asyncio
 import json
 
 import httpx
+import pytest
 import respx
 
+from app import providers
 from app.compare import extract_json, normalize, summarize
 from tests.conftest import VALID_SUMMARY, chat_response
+
+
+@pytest.fixture(autouse=True)
+def fast_retry(monkeypatch):
+    monkeypatch.setattr(providers, "RETRY_DELAY", 0)
 
 
 def result(pid, name, status="success", answer="cevap"):
@@ -57,6 +64,15 @@ def test_ilk_ozetleyici_gecersiz_json_verirse_sonraki_denenir():
     assert s["final_answer"] == "Birlesik cevap metni"
     assert s["used_providers"] == ["Sistem A", "Sistem B"]
     assert s["missing_providers"] == ["Sistem C"]
+
+
+@respx.mock
+def test_gecersiz_json_gelirse_ayni_sistem_bir_kez_daha_denenir():
+    route = respx.post("https://a.test/v1/chat/completions").mock(
+        side_effect=[chat_response("yarim kalmis { json"), chat_response(json.dumps(VALID_SUMMARY))])
+    s = run_summary([result("a", "Sistem A"), result("b", "Sistem B")])
+    assert s["status"] == "success" and s["model"].startswith("Sistem A")
+    assert route.call_count == 2
 
 
 @respx.mock

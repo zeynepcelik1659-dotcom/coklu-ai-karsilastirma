@@ -22,6 +22,8 @@ TEST_PROVIDERS = [
      "base_url": "https://d.test/v1", "api_key_env": "TEST_KEY_D_YOK"},
     {"id": "claude-test", "name": "Claude Test", "company": "Test", "model": "claude-x", "type": "anthropic",
      "base_url": "https://anthropic.test/v1", "api_key_env": "TEST_KEY_E"},
+    {"id": "f", "name": "Sistem F", "company": "Test", "model": "model-f", "fallback_model": "model-f-lite",
+     "base_url": "https://f.test/v1", "api_key_env": "TEST_KEY_A"},
 ]
 
 

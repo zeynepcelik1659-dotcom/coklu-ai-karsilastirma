@@ -177,20 +177,22 @@ async def summarize(question: str, results: list[dict], client: httpx.AsyncClien
 
     for provider in candidates:
         summarizer = dataclasses.replace(provider, timeout=max(provider.timeout, SUMMARY_TIMEOUT))
-        try:
-            text = await ask(summarizer, messages, client, json_mode=True)
-        except ProviderError as exc:
-            errors.append(f"{provider.name}: {exc.message}")
-            log.warning("Ortak cevap hatasi | %s | %s | %s", provider.id, exc.status, exc.message)
-            continue
-        data = normalize(extract_json(text), known)
-        if data is None:
+        for attempt in (1, 2):   # gecersiz JSON ara sira olur; ayni sistem bir kez daha denenir
+            try:
+                result = await ask(summarizer, messages, client, json_mode=True)
+            except ProviderError as exc:
+                errors.append(f"{provider.name}: {exc.message}")
+                log.warning("Ortak cevap hatasi | %s | %s | %s", provider.id, exc.status, exc.message)
+                break
+            data = normalize(extract_json(result.text), known)
+            if data is not None:
+                return {**base, "status": "success", "model": f"{provider.name} · {result.model}",
+                        "comparison": data, "final_answer": data["ortak_cevap"],
+                        "duration_ms": round((time.perf_counter() - start) * 1000)}
+            log.warning("Ortak cevap gecersiz JSON | %s | deneme %s | %s",
+                        provider.id, attempt, result.text[:150].replace("\n", " "))
+        else:
             errors.append(f"{provider.name}: geçerli bir JSON üretmedi")
-            log.warning("Ortak cevap gecersiz JSON | %s", provider.id)
-            continue
-        return {**base, "status": "success", "model": f"{provider.name} · {provider.model}",
-                "comparison": data, "final_answer": data["ortak_cevap"],
-                "duration_ms": round((time.perf_counter() - start) * 1000)}
 
     return {**base, "status": "error",
             "error": "Ortak cevap oluşturulamadı. " + " | ".join(errors),

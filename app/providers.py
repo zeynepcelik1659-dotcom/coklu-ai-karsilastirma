@@ -7,12 +7,19 @@ Claude farkli bir format kullandigi icin ayri bir fonksiyonu vardir.
 Her hata, kullaniciya gosterilebilecek anlasilir bir ProviderError'a cevrilir.
 """
 
+import asyncio
+import dataclasses
 import re
 import time
+from dataclasses import dataclass
 
 import httpx
 
 from app.config import Provider
+
+# Bu HTTP kodlarinda servis gecici olarak mesgul/limitli demektir: yedek model veya tekrar denenir.
+RETRYABLE_CODES = {429, 500, 502, 503, 504}
+RETRY_DELAY = 1.5
 
 # Her yapay zekaya ayni talimat verilir; cevaplar birbirinden bagimsizdir.
 SYSTEM_PROMPT = (
@@ -32,10 +39,19 @@ _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 class ProviderError(Exception):
     """Kullaniciya gosterilebilecek, siniflandirilmis hata."""
 
-    def __init__(self, status: str, message: str):
+    def __init__(self, status: str, message: str, code: int | None = None):
         super().__init__(message)
-        self.status = status      # timeout, rate_limited, auth_error, connection_error, error
+        # timeout, rate_limited, payment_required, auth_error, connection_error, error
+        self.status = status
         self.message = message
+        self.code = code          # HTTP durum kodu (varsa)
+
+
+@dataclass
+class Answer:
+    text: str
+    model: str                    # cevabi gercekte ureten model
+    fallback_used: bool = False   # ana model yerine yedek model mi kullanildi
 
 
 def _clean_answer(text: str) -> str:
@@ -73,16 +89,20 @@ def _raise_for_status(response: httpx.Response, provider: Provider) -> None:
     if code == 429:
         retry = response.headers.get("retry-after")
         extra = f" Yaklaşık {retry} sn sonra tekrar deneyin." if retry else ""
-        raise ProviderError("rate_limited", "Kullanım limiti doldu (HTTP 429)." + extra)
+        raise ProviderError("rate_limited", "Kullanım limiti doldu (HTTP 429)." + extra, code)
     if code == 402:
-        raise ProviderError("rate_limited", "Kredi veya ücretsiz kota bitti (HTTP 402).")
+        raise ProviderError("payment_required",
+                            f"Bu servis için abonelik veya kredi gerekiyor (HTTP 402): {detail} "
+                            "Servis panelinden ücretsiz planın etkinleştirildiğini kontrol edin.", code)
     if code in (401, 403):
-        raise ProviderError("auth_error", f"API anahtarı geçersiz veya yetkisiz (HTTP {code}). {detail}")
+        raise ProviderError("auth_error", f"API anahtarı geçersiz veya yetkisiz (HTTP {code}). {detail}", code)
     if code == 404:
-        raise ProviderError("error", f"Model veya adres bulunamadı (HTTP 404). providers.json'daki model adını kontrol edin. {detail}")
+        raise ProviderError("error", f"Model veya adres bulunamadı (HTTP 404). providers.json'daki model adını kontrol edin. {detail}", code)
+    if code == 503:
+        raise ProviderError("error", "Servis şu an çok yoğun veya geçici olarak kullanılamıyor (HTTP 503).", code)
     if code >= 500:
-        raise ProviderError("error", f"Servis geçici olarak hata verdi (HTTP {code}).")
-    raise ProviderError("error", f"İstek reddedildi (HTTP {code}). {detail}")
+        raise ProviderError("error", f"Servis geçici olarak hata verdi (HTTP {code}).", code)
+    raise ProviderError("error", f"İstek reddedildi (HTTP {code}). {detail}", code)
 
 
 async def _post(client: httpx.AsyncClient, provider: Provider, url: str, headers: dict, body: dict) -> dict:
@@ -133,15 +153,39 @@ async def _ask_anthropic(provider, messages, client, json_mode) -> str:
         raise ProviderError("error", "Servisin cevap formatı beklenenden farklı.")
 
 
-async def ask(provider: Provider, messages: list[dict], client: httpx.AsyncClient, json_mode: bool = False) -> str:
-    """Bir yapay zekaya mesaj gonderir ve temizlenmis cevap metnini dondurur."""
-    if not provider.usable:
-        raise ProviderError("not_configured", provider.config_status()[1])
+async def _ask_once(provider: Provider, messages, client, json_mode) -> str:
     if provider.type == "anthropic":
         text = await _ask_anthropic(provider, messages, client, json_mode)
     else:
         text = await _ask_openai_compat(provider, messages, client, json_mode)
     return _clean_answer(text)
+
+
+async def ask(provider: Provider, messages: list[dict], client: httpx.AsyncClient, json_mode: bool = False) -> Answer:
+    """Bir yapay zekaya mesaj gonderir ve temizlenmis cevabi dondurur.
+
+    Servis gecici olarak mesgulse (503 vb.) veya limiti dolduysa (429):
+      - providers.json'da fallback_model tanimliysa o model denenir,
+      - tanimli degilse sunucu hatalarinda (5xx) ayni model bir kez daha denenir.
+    """
+    if not provider.usable:
+        raise ProviderError("not_configured", provider.config_status()[1])
+    try:
+        return Answer(await _ask_once(provider, messages, client, json_mode), provider.model)
+    except ProviderError as first:
+        if first.code not in RETRYABLE_CODES:
+            raise
+        if provider.fallback_model:
+            backup = dataclasses.replace(provider, model=provider.fallback_model)
+            try:
+                return Answer(await _ask_once(backup, messages, client, json_mode), backup.model, True)
+            except ProviderError as second:
+                raise ProviderError(second.status, f"{first.message} Yedek model ({backup.model}) de "
+                                                   f"başarısız oldu: {second.message}", second.code)
+        if first.code == 429:
+            raise   # ayni modelde hemen tekrar denemek limiti asmaz
+        await asyncio.sleep(RETRY_DELAY)
+        return Answer(await _ask_once(provider, messages, client, json_mode), provider.model)
 
 
 async def check_health(provider: Provider, client: httpx.AsyncClient) -> dict:

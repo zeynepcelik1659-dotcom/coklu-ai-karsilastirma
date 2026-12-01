@@ -6,9 +6,16 @@ import httpx
 import respx
 from fastapi.testclient import TestClient
 
-from app import config
+import pytest
+
+from app import config, providers
 from app.main import app
 from tests.conftest import VALID_SUMMARY, chat_response, is_summary_request
+
+
+@pytest.fixture(autouse=True)
+def fast_retry(monkeypatch):
+    monkeypatch.setattr(providers, "RETRY_DELAY", 0)
 
 
 def events_of(response):

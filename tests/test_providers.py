@@ -1,14 +1,20 @@
 """Yapay zeka baglantilarinin cevap ve hata durumlarini test eder."""
 
 import asyncio
+import json
 
 import httpx
 import pytest
 import respx
 
-from app import config
+from app import config, providers
 from app.providers import ProviderError, ask, check_health
 from tests.conftest import chat_response
+
+
+@pytest.fixture(autouse=True)
+def fast_retry(monkeypatch):
+    monkeypatch.setattr(providers, "RETRY_DELAY", 0)
 
 MESSAGES = [{"role": "system", "content": "talimat"}, {"role": "user", "content": "Merhaba?"}]
 
@@ -30,7 +36,8 @@ async def ask_once(pid):
 def test_basarili_cevap_ve_dusunme_etiketi_temizlenir():
     route = respx.post("https://a.test/v1/chat/completions").mock(
         return_value=chat_response("<think>ic dusunce</think>  Merhaba!"))
-    assert run(ask_once("a")) == "Merhaba!"
+    result = run(ask_once("a"))
+    assert result.text == "Merhaba!" and result.model == "model-a" and not result.fallback_used
     sent = route.calls.last.request
     assert sent.headers["Authorization"] == "Bearer gizli-test_key_a"
 
@@ -90,10 +97,47 @@ def test_hata_mesajinda_anahtar_gorunmez():
 def test_claude_formati():
     route = respx.post("https://anthropic.test/v1/messages").mock(return_value=httpx.Response(
         200, json={"content": [{"type": "text", "text": "Claude cevabi"}]}))
-    assert run(ask_once("claude-test")) == "Claude cevabi"
+    assert run(ask_once("claude-test")).text == "Claude cevabi"
     request = route.calls.last.request
     assert request.headers["x-api-key"] == "gizli-test_key_e"
     assert b'"system":"talimat"' in request.content.replace(b" ", b"")
+
+
+@respx.mock
+def test_abonelik_gerekli_402():
+    respx.post("https://a.test/v1/chat/completions").mock(return_value=httpx.Response(
+        402, json={"object": "error", "message": "You need a subscription to access this API."}))
+    with pytest.raises(ProviderError) as exc:
+        run(ask_once("a"))
+    assert exc.value.status == "payment_required"
+    assert "subscription" in exc.value.message
+
+
+@respx.mock
+def test_ana_model_mesgulse_yedek_model_kullanilir():
+    def reply(request):
+        model = json.loads(request.content)["model"]
+        return httpx.Response(503) if model == "model-f" else chat_response("yedek cevap")
+
+    respx.post("https://f.test/v1/chat/completions").mock(side_effect=reply)
+    result = run(ask_once("f"))
+    assert result.text == "yedek cevap" and result.model == "model-f-lite" and result.fallback_used
+
+
+@respx.mock
+def test_yedek_model_de_basarisizsa_iki_hata_birlikte_bildirilir():
+    respx.post("https://f.test/v1/chat/completions").mock(return_value=httpx.Response(503))
+    with pytest.raises(ProviderError) as exc:
+        run(ask_once("f"))
+    assert "Yedek model (model-f-lite)" in exc.value.message
+
+
+@respx.mock
+def test_sunucu_hatasinda_bir_kez_tekrar_denenir():
+    route = respx.post("https://b.test/v1/chat/completions").mock(
+        side_effect=[httpx.Response(503), chat_response("ikinci denemede geldi")])
+    assert run(ask_once("b")).text == "ikinci denemede geldi"
+    assert route.call_count == 2
 
 
 @respx.mock

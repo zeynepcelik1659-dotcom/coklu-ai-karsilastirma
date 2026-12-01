@@ -18,6 +18,7 @@ const RESPONSE_STATUS = {
   success: { label: "Başarılı", cls: "success" },
   timeout: { label: "Zaman aşımı", cls: "fail" },
   rate_limited: { label: "Kota doldu", cls: "limit" },
+  payment_required: { label: "Abonelik gerekli", cls: "limit" },
   auth_error: { label: "Anahtar hatası", cls: "fail" },
   connection_error: { label: "Bağlantı yok", cls: "fail" },
   empty: { label: "Boş cevap", cls: "limit" },
@@ -26,7 +27,7 @@ const RESPONSE_STATUS = {
 };
 
 const HEALTH_DOT = {
-  ok: "ok", warning: "warning", rate_limited: "warning",
+  ok: "ok", warning: "warning", rate_limited: "warning", payment_required: "warning",
   missing_key: "muted", disabled: "muted",
   auth_error: "error", connection_error: "error", timeout: "error", error: "error",
 };
@@ -425,7 +426,10 @@ function createPendingCard(p) {
 }
 
 function fillAnswerCard(r) {
-  const p = { id: r.provider_id, name: r.provider_name, model: r.model, color: r.color || colorOf(r.provider_id) };
+  const p = {
+    id: r.provider_id, name: r.provider_name, color: r.color || colorOf(r.provider_id),
+    model: r.fallback_used ? `${r.model} (yedek model)` : r.model,
+  };
   const card = cardShell(p);
   const info = RESPONSE_STATUS[r.status] || RESPONSE_STATUS.error;
   const status = el("span", `status ${info.cls}`);

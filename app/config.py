@@ -21,7 +21,7 @@ MAX_QUESTION_CHARS = int(os.getenv("MAX_QUESTION_CHARS", "4000"))
 # Ortak cevabi olusturacak sistemler (sirayla denenir; ilki hata verirse sonraki).
 # Sondaki ollama, hic API anahtari yokken de karsilastirma yapilabilmesini saglar.
 SUMMARY_PROVIDERS = [
-    s.strip() for s in os.getenv("SUMMARY_PROVIDERS", "mistral,gemini,gpt-oss,ollama").split(",") if s.strip()
+    s.strip() for s in os.getenv("SUMMARY_PROVIDERS", "mistral,gemini,gpt-oss,llama,ollama").split(",") if s.strip()
 ]
 
 # Testlerde farkli dosya kullanabilmek icin ortam degiskeniyle degistirilebilir.
@@ -56,6 +56,7 @@ class Provider:
     color: str = "#7c8aa5"
     supports_json: bool = False     # JSON cevap modu destekleniyor mu
     health_url: str | None = None   # Baglanti testi icin ozel adres (yoksa /models)
+    fallback_model: str | None = None  # Ana model mesgulse/limiti doluysa denenecek model
 
     def required_env(self) -> list[str]:
         """Bu sistemin calismasi icin .env dosyasinda dolu olmasi gereken degiskenler."""

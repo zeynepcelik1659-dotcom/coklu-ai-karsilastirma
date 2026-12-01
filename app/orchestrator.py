@@ -24,9 +24,10 @@ async def call_provider(provider: Provider, question: str, client: httpx.AsyncCl
     """Tek bir yapay zekaya soruyu sorar. Hata olsa bile her zaman bir sonuc dondurur."""
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}]
     start = time.perf_counter()
-    answer, error = None, None
+    answer, error, model, fallback_used = None, None, provider.model, False
     try:
-        answer = await ask(provider, messages, client)
+        result = await ask(provider, messages, client)
+        answer, model, fallback_used = result.text, result.model, result.fallback_used
         status = "success" if answer else "empty"
         if not answer:
             error = "Sistem boş bir cevap döndürdü."
@@ -38,7 +39,8 @@ async def call_provider(provider: Provider, question: str, client: httpx.AsyncCl
     return {
         "provider_id": provider.id,
         "provider_name": provider.name,
-        "model": provider.model,
+        "model": model,
+        "fallback_used": fallback_used,
         "color": provider.color,
         "status": status,
         "answer": answer,
