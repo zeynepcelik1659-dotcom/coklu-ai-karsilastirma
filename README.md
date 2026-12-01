@@ -1,20 +1,32 @@
 # Çoklu AI Karşılaştırma
 
-Bir soruyu birkaç yapay zekâya aynı anda soran, her cevabı ayrı kutuda gösteren,
+Bir soruyu birkaç yapay zekâya aynı anda soran, her cevabı ayrı kartta gösteren,
 ardından cevapları karşılaştırıp tek bir ortak cevap oluşturan web uygulaması.
 Uygulama bilgisayarınızda çalışır ve tarayıcıda açılır.
 
-Ayrıntılı kurulum ve kullanım anlatımı Word dokümanında yer alacaktır (`docs/`).
+Ayrıntılı kurulum ve kullanım anlatımı Word dokümanındadır: `docs/` klasörü.
+
+## Nasıl çalışır?
+
+1. Kullanıcı soruyu yazar ve **Gönder**'e basar.
+2. Soru, aktif bütün yapay zekâlara **aynı anda ve birbirinden bağımsız** gönderilir.
+3. Her cevap geldiği anda kendi kartında görünür (yavaş olan diğerlerini bekletmez).
+4. Bütün cevaplar gelince merkezi sistem cevapları karşılaştırır: ortak noktalar,
+   farklı görüşler, çelişkiler, eksik bilgiler ve tutarlılık puanı.
+5. Tek bir ortak cevap oluşturulur ve hangi cevaplardan yararlanıldığı gösterilir.
+6. Kullanıcı cevaplara ve ortak cevaba geri bildirim verir; her şey kaydedilir.
+
+Yapay zekâlar birbiriyle haberleşmez; bütün işlemleri merkezi uygulama yönetir.
 
 ## Gereksinimler
 
 - Python 3.11 veya daha yeni (https://www.python.org/downloads/)
   Kurulumda **"Add python.exe to PATH"** kutusunu işaretleyin.
 - İnternet bağlantısı (paket kurulumu ve bulut yapay zekâ servisleri için)
-- Proje klasörü kısa bir yolda olmalı (ör. `C:\Projeler\coklu-ai`).
-  Çok uzun yollarda Windows'un 260 karakter sınırı yüzünden kurulum başarısız olabilir.
+- Proje klasörü çok uzun bir yolda olmamalı (Windows'un 260 karakter sınırı).
 
-Ayrı bir web sunucusu (Apache vb.) veya veritabanı sunucusu **gerekmez**.
+Ayrı bir web sunucusu (Apache vb.) veya veritabanı sunucusu **gerekmez**
+(sunucu: Uvicorn, veritabanı: SQLite dosyası `data/app.db`).
 
 ## Kurulum (Windows)
 
@@ -26,7 +38,7 @@ macOS / Linux: `./kurulum.sh`, ardından `./baslat.sh`
 
 ## API anahtarları
 
-Anahtarlar yalnızca `.env` dosyasında durur ve **GitHub'a yüklenmez**.
+Anahtarlar yalnızca `.env` dosyasında durur, tarayıcıya gönderilmez ve **GitHub'a yüklenmez**.
 Anahtarı girilmeyen sistem uygulamada "Anahtar yok" olarak görünür, diğerleri çalışmaya devam eder.
 
 | Sistem | Nereden alınır | Ücret |
@@ -39,17 +51,33 @@ Anahtarı girilmeyen sistem uygulamada "Anahtar yok" olarak görünür, diğerle
 | ChatGPT | https://platform.openai.com/api-keys | Ücretli (isteğe bağlı) |
 | Claude | https://console.anthropic.com | Ücretli (isteğe bağlı) |
 
+Yeni bir yapay zekâ eklemek için `providers.json` dosyasına bir kayıt eklemek yeterlidir.
+
+## Testler
+
+```
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest
+```
+
+Testlerde yapay zekâ servisleri taklit edilir (internete istek gitmez). Bu taklit cevaplar
+yalnızca testlerde kullanılır; uygulama hiçbir zaman sahte cevap göstermez.
+
 ## Klasör yapısı
 
 ```
-app/            Sunucu kodu (FastAPI)
-  config.py     .env ve providers.json okuma
-  db.py         SQLite veritabanı (data/app.db otomatik oluşur)
-  main.py       Web sunucusu ve API uçları
-static/         Arayüz (HTML, CSS, JavaScript)
-providers.json  Yapay zekâ sistemleri listesi (yeni sistem buraya eklenir)
-.env.example    Anahtar şablonu (.env dosyasına kopyalanır)
-kurulum.bat     Windows kurulumu
-baslat.bat      Windows'ta başlatma
-run.py          Başlatma betiği
+app/
+  config.py        .env ve providers.json okuma
+  providers.py     Yapay zekâ servislerine bağlantı ve hata sınıflandırma
+  orchestrator.py  Soruyu bütün sistemlere aynı anda gönderme
+  compare.py       Karşılaştırma ve ortak cevap
+  db.py            SQLite veritabanı (sorgular, cevaplar, ortak cevaplar, geri bildirimler)
+  main.py          Web sunucusu ve API uçları
+static/            Arayüz (HTML, CSS, JavaScript)
+tests/             Otomatik testler
+providers.json     Yapay zekâ sistemleri listesi
+.env.example       Anahtar şablonu (.env dosyasına kopyalanır)
+kurulum.bat        Windows kurulumu
+baslat.bat         Windows'ta başlatma
+run.py             Başlatma betiği
 ```
