@@ -232,10 +232,15 @@ def _model_ids(response: httpx.Response) -> list[str]:
         data = response.json()
     except ValueError:
         return []
-    items = data.get("data") if isinstance(data, dict) else None
-    if not isinstance(items, list):
+    if not isinstance(data, dict):
         return []
-    return [str(item.get("id", "")) for item in items if isinstance(item, dict) and item.get("id")]
+    if isinstance(data.get("data"), list):        # OpenAI uyumlu servisler: {"data": [{"id": ...}]}
+        items, field = data["data"], "id"
+    elif isinstance(data.get("result"), list):    # Cloudflare model aramasi: {"result": [{"name": ...}]}
+        items, field = data["result"], "name"
+    else:
+        return []
+    return [str(item.get(field, "")) for item in items if isinstance(item, dict) and item.get(field)]
 
 
 def _same_model(wanted: str, listed: str) -> bool:

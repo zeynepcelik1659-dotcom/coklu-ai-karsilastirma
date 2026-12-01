@@ -57,8 +57,7 @@ Anahtarı girilmeyen sistem uygulamada "Anahtar yok" olarak görünür, diğerle
 |---|---|---|
 | Google Gemini | https://aistudio.google.com/apikey | Ücretsiz |
 | OpenAI gpt-oss + Alibaba Qwen (Groq) | https://console.groq.com/keys | Ücretsiz |
-| Meta Llama (Cloudflare Workers AI) | https://dash.cloudflare.com | Ücretsiz |
-| Mistral | https://console.mistral.ai/api-keys | Ücretsiz (Experiment planı) |
+| Meta Llama + Mistral (Cloudflare Workers AI) | https://dash.cloudflare.com | Ücretsiz |
 | Yerel model (Ollama) | https://ollama.com/download | Anahtar gerekmez |
 | ChatGPT | https://platform.openai.com/api-keys | Ücretli (isteğe bağlı) |
 | Claude | https://console.anthropic.com | Ücretli (isteğe bağlı) |

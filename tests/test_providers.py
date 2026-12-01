@@ -154,3 +154,16 @@ def test_baglanti_testi_model_listesi():
     assert run(check("a"))["status"] == "ok"
     assert run(check("b"))["status"] == "warning"      # model listede yok
     assert run(check("d"))["status"] == "missing_key"  # anahtar yok, istek gonderilmez
+
+
+@respx.mock
+def test_baglanti_testi_cloudflare_formati():
+    """Cloudflare model aramasi {"result": [{"name": ...}]} biciminde doner."""
+    respx.get("https://c.test/v1/models").mock(return_value=httpx.Response(
+        200, json={"success": True, "result": [{"name": "baska-model"}, {"name": "model-c"}]}))
+
+    async def check():
+        async with httpx.AsyncClient() as client:
+            return await check_health(provider("c"), client)
+
+    assert run(check())["status"] == "ok"

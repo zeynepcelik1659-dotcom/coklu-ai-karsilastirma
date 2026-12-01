@@ -21,7 +21,7 @@ MAX_QUESTION_CHARS = int(os.getenv("MAX_QUESTION_CHARS", "4000"))
 # Ortak cevabi olusturacak sistemler (sirayla denenir; ilki hata verirse sonraki).
 # Sondaki ollama, hic API anahtari yokken de karsilastirma yapilabilmesini saglar.
 SUMMARY_PROVIDERS = [
-    s.strip() for s in os.getenv("SUMMARY_PROVIDERS", "mistral,gemini,gpt-oss,llama,ollama").split(",") if s.strip()
+    s.strip() for s in os.getenv("SUMMARY_PROVIDERS", "gemini,gpt-oss,llama,mistral,ollama").split(",") if s.strip()
 ]
 
 # Testlerde farkli dosya kullanabilmek icin ortam degiskeniyle degistirilebilir.

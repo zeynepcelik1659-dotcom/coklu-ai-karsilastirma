@@ -39,7 +39,7 @@
       "company": "Meta (Cloudflare üzerinden)",
       "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
-      "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?per_page=1",
+      "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=llama-3.3&per_page=20",
       "api_key_env": "CLOUDFLARE_API_TOKEN",
       "color": "#0ea5e9",
       "timeout": 60
@@ -47,12 +47,12 @@
     {
       "id": "mistral",
       "name": "Mistral",
-      "company": "Mistral AI",
-      "model": "mistral-medium-latest",
-      "base_url": "https://api.mistral.ai/v1",
-      "api_key_env": "MISTRAL_API_KEY",
+      "company": "Mistral AI (Cloudflare üzerinden)",
+      "model": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+      "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=mistral-small&per_page=20",
+      "api_key_env": "CLOUDFLARE_API_TOKEN",
       "color": "#f97316",
-      "supports_json": true,
       "timeout": 60
     },
     {
