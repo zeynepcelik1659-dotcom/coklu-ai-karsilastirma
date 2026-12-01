@@ -1,0 +1,80 @@
+{
+  "_aciklama": "Uygulamadaki yapay zekâ sistemleri. Yeni bir sistem eklemek için listeye yeni bir kayıt eklemek yeterlidir. Anahtarlar burada DEĞİL, .env dosyasında durur. base_url içindeki {İSİM} ifadeleri .env dosyasındaki değerle doldurulur.",
+  "providers": [
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "company": "Google",
+      "model": "gemini-flash-latest",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "api_key_env": "GEMINI_API_KEY",
+      "timeout": 60
+    },
+    {
+      "id": "gpt-oss",
+      "name": "OpenAI gpt-oss",
+      "company": "OpenAI (Groq üzerinden)",
+      "model": "openai/gpt-oss-120b",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY",
+      "timeout": 60
+    },
+    {
+      "id": "qwen",
+      "name": "Alibaba Qwen",
+      "company": "Alibaba (Groq üzerinden)",
+      "model": "qwen/qwen3.8-27b",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY",
+      "timeout": 60
+    },
+    {
+      "id": "llama",
+      "name": "Meta Llama",
+      "company": "Meta (Cloudflare üzerinden)",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+      "api_key_env": "CLOUDFLARE_API_TOKEN",
+      "timeout": 60
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "company": "Mistral AI",
+      "model": "mistral-medium-latest",
+      "base_url": "https://api.mistral.ai/v1",
+      "api_key_env": "MISTRAL_API_KEY",
+      "timeout": 60
+    },
+    {
+      "id": "ollama",
+      "name": "Yerel Model (Ollama)",
+      "company": "Bilgisayarınızda çalışır",
+      "model": "llama3.2:3b",
+      "base_url": "http://localhost:11434/v1",
+      "api_key_env": null,
+      "timeout": 180
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "company": "OpenAI",
+      "model": "gpt-5-mini",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY",
+      "paid": true,
+      "timeout": 60
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "company": "Anthropic",
+      "model": "claude-haiku-5-5",
+      "type": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "paid": true,
+      "timeout": 60
+    }
+  ]
+}

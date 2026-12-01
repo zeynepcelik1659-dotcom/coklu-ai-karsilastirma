@@ -1,0 +1,3 @@
+# Windows komut dosyalari CRLF, Linux/macOS betikleri LF satir sonuyla saklanir
+*.bat text eol=crlf
+*.sh  text eol=lf

@@ -1,0 +1,15 @@
+# Gizli bilgiler - ASLA yuklenmez
+.env
+
+# Python sanal ortami ve gecici dosyalar
+.venv/
+__pycache__/
+*.pyc
+
+# Calisirken olusan veriler
+data/
+logs/
+
+# Editor / arac ayarlari
+.vscode/
+.idea/

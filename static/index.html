@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Çoklu AI Karşılaştırma</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Çoklu AI Karşılaştırma</h1>
+      <p class="subtitle">Bir soru sor, yapay zekâların cevaplarını ayrı ayrı gör ve hepsinden oluşturulan ortak cevabı al.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Yapay zeka sistemleri ve durumlari -->
+    <section class="panel" aria-labelledby="providers-title">
+      <div class="panel-head">
+        <h2 id="providers-title">Yapay zekâ sistemleri</h2>
+        <span id="provider-summary" class="muted-text">Yükleniyor…</span>
+      </div>
+      <div id="provider-list" class="provider-grid"></div>
+      <p id="provider-error" class="error-text" hidden></p>
+    </section>
+
+    <!-- 2. Soru alani -->
+    <section class="panel" aria-labelledby="question-title">
+      <h2 id="question-title">Soru</h2>
+      <form id="question-form">
+        <textarea id="question" rows="4" placeholder="Sorunuzu yazın… (ör. Güneş enerjisinin avantajları ve dezavantajları nelerdir?)"></textarea>
+        <div class="form-row">
+          <span id="char-counter" class="muted-text">0 / 4000</span>
+          <button id="send-button" type="submit" disabled>Gönder</button>
+        </div>
+      </form>
+      <p class="hint">Ücretsiz servisler gönderilen soruları modellerini geliştirmek için kullanabilir. Kişisel bilgi yazmayın.</p>
+      <p class="stage-note">Bu sürümde yapay zekâ bağlantıları henüz eklenmedi (2. aşama), bu yüzden Gönder butonu pasif.</p>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
