@@ -6,9 +6,11 @@
 __pycache__/
 *.pyc
 
-# Calisirken olusan veriler
+# Calisirken olusan veriler ve teslim paketleri
 data/
 logs/
+teslim/
+.pytest_cache/
 
 # Editor / arac ayarlari
 .vscode/

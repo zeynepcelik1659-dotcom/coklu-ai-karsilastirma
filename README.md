@@ -36,6 +36,18 @@ Ayrı bir web sunucusu (Apache vb.) veya veritabanı sunucusu **gerekmez**
 
 macOS / Linux: `./kurulum.sh`, ardından `./baslat.sh`
 
+## Başka bilgisayara / hocaya teslim
+
+```
+paketle.bat                  -> teslim\CokluAI_teslim_<tarih>.zip (API anahtarı içermez)
+paketle.bat --anahtarlarla   -> .env de eklenir; YALNIZCA hocaya özel teslim için
+```
+
+Paket `.venv`, `data` ve `logs` içermez; karşı bilgisayarda zip kısa bir yola çıkarılır,
+`kurulum.bat` ve `baslat.bat` çalıştırılır. Proje `.venv` ile kopyalanmış olsa bile
+kurulum bozuk sanal ortamı algılayıp yeniden oluşturur. 8000 portu doluysa uygulama
+sıradaki boş portu kullanır.
+
 ## API anahtarları
 
 Anahtarlar yalnızca `.env` dosyasında durur, tarayıcıya gönderilmez ve **GitHub'a yüklenmez**.

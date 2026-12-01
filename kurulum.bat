@@ -4,26 +4,26 @@ echo.
 echo ===== Coklu AI Karsilastirma - Kurulum =====
 echo.
 
+rem --- Python 3.11+ bul: once py baslaticisi, sonra python, sonra python3 ---
+rem (Microsoft Store kisayolu gercek Python olmadigi icin surum testinden gecemez)
 set "PY="
-where python >nul 2>nul && set "PY=python"
-if not defined PY (
-    where py >nul 2>nul && set "PY=py -3"
+for %%C in ("py -3" "python" "python3") do (
+    if not defined PY (
+        %%~C -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul && set "PY=%%~C"
+    )
 )
 if not defined PY (
-    echo [HATA] Python bulunamadi.
-    echo https://www.python.org/downloads/ adresinden Python 3.11 veya daha yeni bir surum kurun.
+    echo [HATA] Python 3.11 veya daha yeni bir surum bulunamadi.
+    echo https://www.python.org/downloads/ adresinden Python'u kurun.
     echo Kurulum ekraninda "Add python.exe to PATH" kutusunu isaretlemeyi unutmayin.
+    echo Microsoft Store aciliyorsa: Ayarlar ^> Uygulamalar ^> Gelismis uygulama ayarlari ^>
+    echo Uygulama yurutme diger adlari bolumunden python.exe kisayollarini kapatin.
     pause
     exit /b 1
 )
-
-%PY% -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" 2>nul
-if errorlevel 1 (
-    echo [HATA] Python 3.11 veya daha yeni bir surum gerekli. Bulunan:
-    %PY% --version
-    pause
-    exit /b 1
-)
+echo Kullanilan Python:
+%PY% --version
+echo.
 
 %PY% -c "import os, sys; sys.exit(1 if len(os.getcwd()) > 120 else 0)"
 if errorlevel 1 (
@@ -33,11 +33,19 @@ if errorlevel 1 (
 )
 
 echo [1/3] Sanal ortam hazirlaniyor (.venv)...
-if not exist ".venv\Scripts\python.exe" %PY% -m venv .venv
-if errorlevel 1 (
-    echo [HATA] Sanal ortam olusturulamadi.
-    pause
-    exit /b 1
+rem Baska bilgisayardan kopyalanan .venv calismaz; bozuksa silinip yeniden olusturulur.
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -c "import sys" >nul 2>nul || (
+        echo Baska bilgisayardan kopyalanmis veya bozuk sanal ortam bulundu, yeniden olusturuluyor...
+        rmdir /s /q ".venv"
+    )
+)
+if not exist ".venv\Scripts\python.exe" (
+    %PY% -m venv .venv || (
+        echo [HATA] Sanal ortam olusturulamadi.
+        pause
+        exit /b 1
+    )
 )
 
 echo [2/3] Gerekli paketler kuruluyor (internet gerekir)...

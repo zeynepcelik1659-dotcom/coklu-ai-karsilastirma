@@ -15,8 +15,14 @@ if ! python3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)";
     echo "[HATA] Python 3.11 veya daha yeni bir surum gerekli. Bulunan: $(python3 --version)"
     exit 1
 fi
+echo "Kullanilan Python: $(python3 --version)"
 
 echo "[1/3] Sanal ortam hazirlaniyor (.venv)..."
+# Baska bilgisayardan kopyalanan .venv calismaz; bozuksa silinip yeniden olusturulur.
+if [ -e .venv/bin/python ] && ! .venv/bin/python -c "import sys" >/dev/null 2>&1; then
+    echo "Baska bilgisayardan kopyalanmis veya bozuk sanal ortam bulundu, yeniden olusturuluyor..."
+    rm -rf .venv
+fi
 [ -x .venv/bin/python ] || python3 -m venv .venv
 
 echo "[2/3] Gerekli paketler kuruluyor (internet gerekir)..."
