@@ -57,8 +57,10 @@ if errorlevel 1 (
 )
 
 echo [3/3] Ayar dosyasi hazirlaniyor...
+set "ENVNEW="
 if not exist ".env" (
     copy ".env.example" ".env" >nul
+    set "ENVNEW=1"
     echo .env dosyasi olusturuldu.
 ) else (
     echo .env dosyasi zaten var, degistirilmedi.
@@ -66,7 +68,11 @@ if not exist ".env" (
 
 echo.
 echo Kurulum tamamlandi.
-echo Simdi .env dosyasini Not Defteri ile acip API anahtarlarinizi yazin,
-echo ardindan baslat.bat dosyasini calistirin.
+if defined ENVNEW (
+    echo Simdi .env dosyasini Not Defteri ile acip API anahtarlarinizi yazin,
+    echo ardindan baslat.bat dosyasini calistirin.
+) else (
+    echo Uygulamayi acmak icin baslat.bat dosyasini calistirin.
+)
 echo.
 pause

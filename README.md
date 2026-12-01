@@ -43,6 +43,7 @@ paketle.bat                  -> teslim\CokluAI_teslim_<tarih>.zip (API anahtarı
 paketle.bat --anahtarlarla   -> .env de eklenir; YALNIZCA hocaya özel teslim için
 ```
 
+Anahtarlı pakete `.env` dosyasının yalnızca uygulamanın kullandığı anahtarları konur.
 Paket `.venv`, `data` ve `logs` içermez; karşı bilgisayarda zip kısa bir yola çıkarılır,
 `kurulum.bat` ve `baslat.bat` çalıştırılır. Proje `.venv` ile kopyalanmış olsa bile
 kurulum bozuk sanal ortamı algılayıp yeniden oluşturur. 8000 portu doluysa uygulama

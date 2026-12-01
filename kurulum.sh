@@ -32,9 +32,10 @@ echo "[3/3] Ayar dosyasi hazirlaniyor..."
 if [ ! -f .env ]; then
     cp .env.example .env
     echo ".env dosyasi olusturuldu."
+    echo
+    echo "Kurulum tamamlandi. .env dosyasina API anahtarlarinizi yazin, sonra ./baslat.sh calistirin."
 else
     echo ".env dosyasi zaten var, degistirilmedi."
+    echo
+    echo "Kurulum tamamlandi. Uygulamayi acmak icin ./baslat.sh calistirin."
 fi
-
-echo
-echo "Kurulum tamamlandi. .env dosyasina API anahtarlarinizi yazin, sonra ./baslat.sh calistirin."

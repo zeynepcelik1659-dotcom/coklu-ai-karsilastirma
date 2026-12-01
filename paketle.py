@@ -13,9 +13,34 @@ import sys
 import zipfile
 from pathlib import Path
 
+from app import config
+
 ROOT = Path(__file__).resolve().parent
 EXCLUDED_DIRS = {".venv", "data", "logs", "teslim", "__pycache__", ".pytest_cache", ".claude", ".vscode", ".idea"}
 FOLDER_IN_ZIP = "coklu-ai"
+APP_SETTINGS = {"PORT", "MAX_QUESTION_CHARS", "SUMMARY_PROVIDERS"}
+
+
+def clean_env() -> tuple[str, list[str], list[str]]:
+    """.env'den yalnizca uygulamanin kullandigi ve dolu olan degiskenleri alir.
+
+    Kullanilmayan anahtarlar (or. artik gerekmeyen bir servisin anahtari) pakete girmez.
+    """
+    used = set(APP_SETTINGS)
+    for provider in config.load_providers():
+        used.update(provider.required_env())
+    kept, dropped, out = [], [], []
+    for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+        if "=" not in line or line.lstrip().startswith("#"):
+            continue
+        name, value = line.split("=", 1)
+        name, value = name.strip(), value.strip()
+        if name in used and value:
+            out.append(f"{name}={value}")
+            kept.append(name)
+        elif value:
+            dropped.append(name)
+    return "\n".join(out) + "\n", kept, dropped
 
 
 def main() -> None:
@@ -30,17 +55,27 @@ def main() -> None:
     out = out_dir / f"CokluAI_teslim_{stamp}{'_ANAHTARLI' if with_keys else ''}.zip"
 
     count = 0
+    kept, dropped = [], []
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(ROOT.rglob("*")):
             rel = path.relative_to(ROOT)
             if path.is_dir() or any(part in EXCLUDED_DIRS for part in rel.parts):
                 continue
-            if rel.suffix == ".pyc" or (rel.name == ".env" and not with_keys):
+            if rel.suffix == ".pyc" or rel.name == ".env":
                 continue
             archive.write(path, Path(FOLDER_IN_ZIP) / rel)
             count += 1
+        if with_keys:
+            env_text, kept, dropped = clean_env()
+            archive.writestr(f"{FOLDER_IN_ZIP}/.env", env_text)
+            count += 1
 
     print(f"\nTeslim paketi olusturuldu ({count} dosya):\n  {out}\n")
+    if with_keys:
+        print("Pakete konan ayarlar : " + ", ".join(kept))
+        if dropped:
+            print("Kullanilmadigi icin pakete KONMAYANLAR: " + ", ".join(dropped))
+        print()
     print("Karsi bilgisayarda: zip'i kisa bir yola cikarin (or. C:\\Projeler), sonra")
     print("coklu-ai klasorundeki kurulum.bat ve baslat.bat dosyalarini calistirin.")
     if with_keys:
