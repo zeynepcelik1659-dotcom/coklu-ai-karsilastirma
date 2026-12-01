@@ -1,0 +1,199 @@
+"""Yapay zeka servislerine baglanti.
+
+Gemini, Groq, Cloudflare, Mistral, Ollama ve OpenAI ayni "OpenAI uyumlu" formati
+kullandigi icin hepsi tek bir fonksiyonla (_ask_openai_compat) cagrilir.
+Claude farkli bir format kullandigi icin ayri bir fonksiyonu vardir.
+
+Her hata, kullaniciya gosterilebilecek anlasilir bir ProviderError'a cevrilir.
+"""
+
+import re
+import time
+
+import httpx
+
+from app.config import Provider
+
+# Her yapay zekaya ayni talimat verilir; cevaplar birbirinden bagimsizdir.
+SYSTEM_PROMPT = (
+    "Sen yardımcı bir asistansın. Soruyu, soru hangi dilde sorulduysa o dilde, açık ve "
+    "doğru şekilde cevapla. Anlık veya gerçek zamanlı bilgiye (hava durumu, döviz kuru, "
+    "güncel haberler gibi) erişimin yoksa bunu açıkça belirt ve tahmin uydurma. "
+    "Emin olmadığın bilgileri kesinmiş gibi sunma."
+)
+
+ANTHROPIC_VERSION = "2023-06-01"
+MAX_OUTPUT_TOKENS = 2048
+
+# Bazi modeller dusunme surecini <think>...</think> icinde cevaba ekler; bunu temizleriz.
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+
+
+class ProviderError(Exception):
+    """Kullaniciya gosterilebilecek, siniflandirilmis hata."""
+
+    def __init__(self, status: str, message: str):
+        super().__init__(message)
+        self.status = status      # timeout, rate_limited, auth_error, connection_error, error
+        self.message = message
+
+
+def _clean_answer(text: str) -> str:
+    return _THINK_BLOCK.sub("", text or "").strip()
+
+
+def _error_detail(response: httpx.Response) -> str:
+    """Servisin hata mesajini kisa ve guvenli bicimde cikarir."""
+    try:
+        data = response.json()
+    except ValueError:
+        return response.text[:200]
+    if isinstance(data, list) and data:
+        data = data[0]
+    if not isinstance(data, dict):
+        return str(data)[:200]
+    if isinstance(data.get("errors"), list) and data["errors"]:          # Cloudflare
+        first = data["errors"][0]
+        return str(first.get("message", first) if isinstance(first, dict) else first)[:200]
+    err = data.get("error")
+    if isinstance(err, dict):                                            # OpenAI, Groq, Gemini, Claude
+        return str(err.get("message") or err.get("code") or err)[:200]
+    if err:
+        return str(err)[:200]
+    return str(data.get("message") or data.get("detail") or data)[:200]  # Mistral
+
+
+def _raise_for_status(response: httpx.Response, provider: Provider) -> None:
+    code = response.status_code
+    if code < 400:
+        return
+    detail = _error_detail(response)
+    if provider.api_key:
+        detail = detail.replace(provider.api_key, "***")  # anahtar asla mesajda gorunmesin
+    if code == 429:
+        retry = response.headers.get("retry-after")
+        extra = f" Yaklaşık {retry} sn sonra tekrar deneyin." if retry else ""
+        raise ProviderError("rate_limited", "Kullanım limiti doldu (HTTP 429)." + extra)
+    if code == 402:
+        raise ProviderError("rate_limited", "Kredi veya ücretsiz kota bitti (HTTP 402).")
+    if code in (401, 403):
+        raise ProviderError("auth_error", f"API anahtarı geçersiz veya yetkisiz (HTTP {code}). {detail}")
+    if code == 404:
+        raise ProviderError("error", f"Model veya adres bulunamadı (HTTP 404). providers.json'daki model adını kontrol edin. {detail}")
+    if code >= 500:
+        raise ProviderError("error", f"Servis geçici olarak hata verdi (HTTP {code}).")
+    raise ProviderError("error", f"İstek reddedildi (HTTP {code}). {detail}")
+
+
+async def _post(client: httpx.AsyncClient, provider: Provider, url: str, headers: dict, body: dict) -> dict:
+    try:
+        response = await client.post(url, headers=headers, json=body, timeout=provider.timeout)
+    except httpx.TimeoutException:
+        raise ProviderError("timeout", f"Zaman aşımı: {provider.timeout} saniye içinde cevap gelmedi.")
+    except httpx.ConnectError:
+        if provider.id == "ollama":
+            raise ProviderError("connection_error", "Ollama çalışmıyor veya kurulu değil.")
+        raise ProviderError("connection_error", "Servise bağlanılamadı. İnternet bağlantınızı kontrol edin.")
+    except httpx.HTTPError as exc:
+        raise ProviderError("connection_error", f"Bağlantı hatası: {type(exc).__name__}")
+    _raise_for_status(response, provider)
+    try:
+        return response.json()
+    except ValueError:
+        raise ProviderError("error", "Servis geçersiz (JSON olmayan) bir cevap döndürdü.")
+
+
+async def _ask_openai_compat(provider, messages, client, json_mode) -> str:
+    headers = {"Content-Type": "application/json"}
+    if provider.api_key:
+        headers["Authorization"] = f"Bearer {provider.api_key}"
+    body = {"model": provider.model, "messages": messages}
+    if json_mode and provider.supports_json:
+        body["response_format"] = {"type": "json_object"}
+    data = await _post(client, provider, provider.resolved_base_url + "/chat/completions", headers, body)
+    try:
+        return data["choices"][0]["message"].get("content") or ""
+    except (KeyError, IndexError, TypeError):
+        raise ProviderError("error", "Servisin cevap formatı beklenenden farklı.")
+
+
+async def _ask_anthropic(provider, messages, client, json_mode) -> str:
+    headers = {
+        "x-api-key": provider.api_key,
+        "anthropic-version": ANTHROPIC_VERSION,
+        "content-type": "application/json",
+    }
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    chat = [m for m in messages if m["role"] != "system"]
+    body = {"model": provider.model, "max_tokens": MAX_OUTPUT_TOKENS, "system": system, "messages": chat}
+    data = await _post(client, provider, provider.resolved_base_url + "/messages", headers, body)
+    try:
+        return "".join(block.get("text", "") for block in data["content"] if block.get("type") == "text")
+    except (KeyError, TypeError):
+        raise ProviderError("error", "Servisin cevap formatı beklenenden farklı.")
+
+
+async def ask(provider: Provider, messages: list[dict], client: httpx.AsyncClient, json_mode: bool = False) -> str:
+    """Bir yapay zekaya mesaj gonderir ve temizlenmis cevap metnini dondurur."""
+    if not provider.usable:
+        raise ProviderError("not_configured", provider.config_status()[1])
+    if provider.type == "anthropic":
+        text = await _ask_anthropic(provider, messages, client, json_mode)
+    else:
+        text = await _ask_openai_compat(provider, messages, client, json_mode)
+    return _clean_answer(text)
+
+
+async def check_health(provider: Provider, client: httpx.AsyncClient) -> dict:
+    """Soru sormadan baglantiyi test eder (model listesi istenir; kota harcamaz)."""
+    status, text = provider.config_status()
+    result = {"id": provider.id, "status": status, "text": text, "ms": None}
+    if not provider.usable:
+        return result
+
+    headers = {}
+    if provider.type == "anthropic":
+        headers = {"x-api-key": provider.api_key, "anthropic-version": ANTHROPIC_VERSION}
+    elif provider.api_key:
+        headers = {"Authorization": f"Bearer {provider.api_key}"}
+
+    start = time.perf_counter()
+    try:
+        response = await client.get(provider.resolved_health_url, headers=headers, timeout=15)
+        _raise_for_status(response, provider)
+        result.update(status="ok", text="Bağlantı başarılı")
+        model_ids = _model_ids(response)
+        if model_ids and not any(_same_model(provider.model, m) for m in model_ids):
+            if provider.id == "ollama":
+                text = f"Ollama çalışıyor ama model indirilmemiş. Komut: ollama pull {provider.model}"
+            else:
+                text = f"Bağlantı var ama '{provider.model}' modeli listede yok."
+            result.update(status="warning", text=text)
+    except ProviderError as exc:
+        result.update(status=exc.status, text=exc.message)
+    except httpx.TimeoutException:
+        result.update(status="timeout", text="Bağlantı testi zaman aşımına uğradı.")
+    except httpx.ConnectError:
+        text = "Ollama çalışmıyor veya kurulu değil." if provider.id == "ollama" else "Servise bağlanılamadı."
+        result.update(status="connection_error", text=text)
+    except httpx.HTTPError as exc:
+        result.update(status="connection_error", text=f"Bağlantı hatası: {type(exc).__name__}")
+    result["ms"] = round((time.perf_counter() - start) * 1000)
+    return result
+
+
+def _model_ids(response: httpx.Response) -> list[str]:
+    """/models cevabindan model adlarini cikarir (format servise gore degisebilir)."""
+    try:
+        data = response.json()
+    except ValueError:
+        return []
+    items = data.get("data") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return []
+    return [str(item.get("id", "")) for item in items if isinstance(item, dict) and item.get("id")]
+
+
+def _same_model(wanted: str, listed: str) -> bool:
+    # Gemini "models/gemini-..." seklinde dondurur
+    return listed == wanted or listed.endswith("/" + wanted)
