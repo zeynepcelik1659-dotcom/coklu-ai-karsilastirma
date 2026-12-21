@@ -5,9 +5,9 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CokluAI.Core", "src\CokluAI.Core\CokluAI.Core.csproj", "{0C50A32E-A5FD-41B2-A477-DE0B59B4EF6B}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CokluAI.App", "src\CokluAI.App\CokluAI.App.csproj", "{7487D07C-334A-4C65-84F0-6BC0D1F76C67}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CokluAI.Core", "src\CokluAI.Core\CokluAI.Core.csproj", "{0C50A32E-A5FD-41B2-A477-DE0B59B4EF6B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CokluAI.Tests", "tests\CokluAI.Tests\CokluAI.Tests.csproj", "{29721A3D-EC5D-45C5-9C16-9339533D913C}"
 EndProject

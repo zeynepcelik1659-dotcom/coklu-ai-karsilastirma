@@ -6,51 +6,148 @@ ayrı bir kutuda gösterir, cevapları merkezi olarak karşılaştırır ve tek 
 ortak cevap üretir. Kullanıcı cevaplara geri bildirim verebilir.
 
 Paketin içi:
-  Uygulama\     CokluAI.exe (çalıştırılacak program), providers.json, .env.example
-  KaynakKod\    Visual Studio çözümü (CokluAI.sln), kaynak kodlar ve testler
-  KURULUM.txt   bu dosya
+  Uygulama\                  CokluAI.exe (çalıştırılacak program),
+                             providers.json, .env.example
+  KaynakKod\                 Visual Studio çözümü (CokluAI.sln),
+                             kaynak kodlar, formlar ve testler
+  KURULUM.txt                bu dosya
+  Proje_Dokumantasyonu.docx  ayrıntılı proje dokümanı (Word)
+
+
+PROGRAM İKİ YOLDAN AÇILABİLİR
+-----------------------------
+  YOL 1 — Hazır exe (önerilen):  Uygulama\CokluAI.exe dosyasına çift
+          tıklanır. Hiçbir program kurmak gerekmez.  → Bölüm 3
+  YOL 2 — Visual Studio:  KaynakKod\CokluAI.sln açılır; kaynak kod ve
+          formlar (tasarım görünümü) incelenebilir, F5 ile çalıştırılır.
+          Visual Studio 2022 gerekir.  → Bölüm 4
+
+İki yol da aynı programı açar. Bu dosyadaki adımlar izlendiğinde program
+başka bir bilgisayarda da eksiksiz çalışır; olası sorunların çözümü
+Bölüm 6'dadır.
+
+
+ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
+----------------------------------
+- ANAHTARLI paket (zip adı "_ANAHTARLI" ile biter; Uygulama ve KaynakKod
+  klasörlerinde ".env" dosyası vardır): API anahtarları hazırdır. Anahtar
+  için hiçbir şey yapmanız gerekmez; iki yol da doğrudan çalışır.
+  Not: Anahtarlar öğrenciye aittir ve değerlendirmeden sonra iptal
+  edilecektir. Anahtarlar bir gün çalışmazsa Bölüm 5'teki gibi kendi
+  ücretsiz anahtarlarınızı ekleyebilirsiniz.
+- ANAHTARSIZ paket: Güvenlik nedeniyle API anahtarları programla birlikte
+  gelmez. Program açılır, ancak cevap alabilmek için Bölüm 5'teki gibi
+  anahtar eklenmelidir.
 
 
 *************************************************************
   ÖNEMLİ: BAŞKA BİR BİLGİSAYARDA ÇALIŞTIRMA
 *************************************************************
 
-Gerekenler: Windows 10 veya 11 (64 bit) ve internet bağlantısı.
-.NET, Visual Studio, Python veya başka bir kurulum GEREKMEZ (CokluAI.exe
-gereken her şeyi içinde taşır).
+1. GEREKENLER
+-------------
+- Windows 10 veya Windows 11, 64 bit. (Windows 7/8, macOS ve Linux
+  desteklenmez. Kontrol: Ayarlar → Sistem → Hakkında → Sistem türü.)
+- İnternet bağlantısı (yapay zekâ servisleri internet üzerinden cevap verir).
+- Yol 1 için başka hiçbir şey gerekmez: .NET, Visual Studio, Python veya
+  veritabanı kurmak GEREKMEZ (CokluAI.exe gereken her şeyi içinde taşır).
+- Yol 2 için Visual Studio 2022 (17.8 veya üzeri) ve ".NET masaüstü
+  geliştirme" iş yükü gerekir (Bölüm 4).
 
-1) Zip dosyasına sağ tıklayıp "Tümünü ayıkla" deyin ve Masaüstü, Belgeler
-   veya C:\CokluAI gibi bir klasöre çıkarın. Programı zip'in içinden
-   doğrudan çalıştırmayın. "Program Files" klasörü önerilmez (orada
-   anahtar kaydedilemez).
 
-2) Uygulama klasöründeki CokluAI.exe dosyasına çift tıklayın.
+2. ZİP'İ AÇMA (iki yol için de)
+------------------------------
+1) Zip e-posta, Google Drive gibi bir yerden indirildiyse: zip dosyasına
+   sağ tıklayın → Özellikler → en alttaki "Engellemeyi kaldır" kutusunu
+   işaretleyin → Tamam. (Kutu yoksa bu adımı atlayın.) Bu adım Windows'un
+   "internetten geldi" uyarılarını azaltır.
+2) Zip dosyasına sağ tıklayıp "Tümünü ayıkla" deyin ve Masaüstü, Belgeler
+   veya C:\CokluAI gibi bir klasöre çıkarın.
+   - Programı zip'in içinden doğrudan çalıştırmayın.
+   - "Program Files" klasörü önerilmez (orada anahtar kaydedilemez).
+
+
+3. YOL 1 — HAZIR EXE İLE ÇALIŞTIRMA
+----------------------------------
+1) Uygulama klasöründeki CokluAI.exe dosyasına çift tıklayın.
    Windows "Bilgisayarınız Windows tarafından korundu" uyarısı gösterirse
    "Ek bilgi" → "Yine de çalıştır" deyin. Program imzasız olduğu için bu
    uyarı normaldir.
+2) Program açılırken bütün yapay zekâ sistemlerinin bağlantısını kendiliğinden
+   dener. "Yapay zekâ sistemleri" bölümünde: yeşil = hazır, sarı = uyarı,
+   kırmızı = hata, gri = anahtar yok. "Bağlantıları test et" düğmesi testi
+   tekrarlar. Bir sisteme tıklayarak onu sorguya ekleyip çıkarabilirsiniz.
+3) Sorunuzu yazıp "Gönder"e basın (Ctrl+Enter da olur) veya hazır örnek
+   sorulardan birine tıklayın. Cevaplar geldikçe ayrı kutularda görünür;
+   hepsi gelince karşılaştırma bölümü ve ortak cevap oluşur.
+4) Geri bildirim: her cevap kutusunda Beğen / Beğenme / Hatalı / Eksik
+   düğmeleri, ortak cevapta yıldızla puanlama ve yorum, en altta genel
+   değerlendirme vardır. Üst menüdeki "Geçmiş" önceki sorguları,
+   "Geri Bildirimler" istatistikleri gösterir.
 
-3) API ANAHTARLARI
-   Güvenlik nedeniyle API anahtarları programla birlikte GELMEZ.
-   (Anahtarlı teslim paketi verildiyse .env dosyası zaten Uygulama
-   klasöründedir; bu adımı atlayın.) Anahtar iki yoldan biriyle eklenir:
 
-   a) Program içinden (en kolayı):
-      "Yapay zekâ sistemleri" bölümünde gri noktalı (anahtarı olmayan) bir
-      sisteme tıklayın → "Anahtar sayfasını aç" → sitede anahtarı oluşturup
-      kopyalayın → kutuya yapıştırın → "Kaydet ve test et".
-      Anahtar, Uygulama klasöründeki .env dosyasına yazılır.
+4. YOL 2 — VISUAL STUDIO İLE AÇMA (kaynak kod ve formlar)
+--------------------------------------------------------
+1) Visual Studio 2022 kurulu değilse ücretsiz "Community" sürümünü kurun:
+   https://visualstudio.microsoft.com/tr/vs/community/
+   Kurulumda ".NET masaüstü geliştirme" iş yükünü işaretleyin (.NET 8 SDK
+   bununla birlikte gelir).
+   Visual Studio zaten kuruluysa: Visual Studio Installer → "Değiştir" ile
+   bu iş yükünün işaretli olduğunu kontrol edin; sürüm 17.8'den eskiyse
+   "Güncelleştir" deyin.
+2) KaynakKod\CokluAI.sln dosyasına çift tıklayın (veya Visual Studio'da
+   Dosya → Aç → Proje/Çözüm). Bir güvenlik uyarısı çıkarsa dosya güvenilir
+   bir kaynaktan geldiği için "Tamam" / "Aç" deyin.
+   İlk açılışta gerekli paketler (SQLite, xUnit) internetten kendiliğinden
+   indirilir; alt çubukta "Hazır" yazana kadar bekleyin.
+3) Derle → Çözümü Derle (Ctrl+Shift+B). Çıktı penceresinde
+   "3 başarılı, 0 başarısız" görünmelidir.
+4) F5'e veya araç çubuğundaki yeşil "▶ CokluAI.App" düğmesine basın.
+   Başlangıç projesi kendiliğinden CokluAI.App'tir. (Değilse Çözüm
+   Gezgini'nde CokluAI.App'e sağ tıklayıp "Başlangıç Projesi Olarak Ayarla"
+   deyin.)
+5) Anahtarlar: Anahtarlı pakette KaynakKod\.env dosyası hazırdır; F5 ile
+   doğrudan çalışır. Anahtarsız pakette anahtarı program içinden ekleyin
+   ya da .env dosyasını KaynakKod klasörüne (CokluAI.sln'nin yanına)
+   koyun. Visual Studio'dan çalıştırırken program .env dosyasını üst
+   klasörlerde de arar.
+6) Formları tasarım görünümünde görmek için Çözüm Gezgini'nde
+   CokluAI.App altındaki şu dosyalardan birine çift tıklayın
+   (kod açıksa Shift+F7, tasarımdan koda dönmek için F7):
+     MainForm.cs      ana pencere ve üst menü
+     AskPage.cs       Sorgu sayfası (soru kutusu, sistemler, sonuçlar)
+     HistoryPage.cs   Geçmiş sayfası
+     FeedbackPage.cs  Geri Bildirimler sayfası
+     KeyDialog.cs     Satın alma ve API anahtarı penceresi
+   Kontrollerin oluşturulduğu kod her formun .Designer.cs dosyasında,
+   düğme olayları (ör. btnSend_Click) .cs dosyasındadır. Tasarımcı formun
+   başlangıç hâlini gösterir; cevap kartları gibi sorguya göre değişen
+   parçalar program çalışırken eklenir.
+   Not: Özel kontroller (yuvarlak kartlar, düğmeler) derlenmiş projeden
+   yüklenir; bu yüzden formu açmadan önce 3. adımdaki derlemeyi yapın.
+7) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (35 test; gerçek API
+   çağrısı yapmaz, anahtar ve internet gerektirmez).
+   Komut satırından: dotnet test
+8) Exe'yi ve teslim zip'ini yeniden üretmek için: KaynakKod\paketle.bat
 
-   b) Dosyadan:
-      Uygulama klasöründeki .env.example dosyasının bir kopyasını oluşturup
-      adını .env yapın. Not Defteri ile açıp anahtarları "=" işaretinden
-      sonra yazın ve programı yeniden başlatın. (Kaydederken dosya türü
-      olarak "Tüm dosyalar" seçin; adı ".env.txt" olmamalı.)
 
-4) Sorunuzu yazıp "Gönder"e basın (Ctrl+Enter da olur).
+5. API ANAHTARLARI (anahtarsız pakette veya anahtar çalışmazsa)
+--------------------------------------------------------------
+Anahtar iki yoldan biriyle eklenir:
 
+a) Program içinden (en kolayı):
+   "Yapay zekâ sistemleri" bölümünde gri noktalı (anahtarı olmayan) bir
+   sisteme tıklayın → "Anahtar sayfasını aç" → sitede anahtarı oluşturup
+   kopyalayın → kutuya yapıştırın → "Kaydet ve test et".
+   Anahtar, programın yanındaki .env dosyasına yazılır.
+
+b) Dosyadan:
+   Uygulama klasöründeki .env.example dosyasının bir kopyasını oluşturup
+   adını .env yapın. Not Defteri ile açıp anahtarları "=" işaretinden
+   sonra yazın ve programı yeniden başlatın. (Kaydederken dosya türü
+   olarak "Tüm dosyalar" seçin; adı ".env.txt" olmamalı.)
 
 ÜCRETSİZ ANAHTARLAR (kredi kartı gerekmez)
-------------------------------------------
   Google Gemini         https://aistudio.google.com/apikey        → GEMINI_API_KEY
   Groq                  https://console.groq.com/keys             → GROQ_API_KEY
     (tek anahtar iki sistemi açar: OpenAI gpt-oss ve Alibaba Qwen)
@@ -58,59 +155,124 @@ gereken her şeyi içinde taşır).
     (iki sistemi açar: Meta Llama ve Mistral)
     Account ID: dash.cloudflare.com adres çubuğundaki 32 karakterlik kod
     Token: https://dash.cloudflare.com/profile/api-tokens → "Workers AI" şablonu
-  Yerel Model (Ollama)  anahtar istemez. https://ollama.com/download adresinden
-    Ollama kurulup komut isteminde "ollama pull llama3.2:3b" çalıştırılırsa
-    kullanılır. Kurulu değilse bu sistem kırmızı görünür, diğerleri çalışır.
+  Yerel Model (Ollama)  anahtar istemez, isteğe bağlıdır.
+    https://ollama.com/download adresinden Ollama kurulup komut isteminde
+    "ollama pull llama3.2:3b" çalıştırılırsa kullanılır. Kurulu değilse bu
+    sistem kırmızı görünür, diğerleri normal çalışır.
 
 Ücretsiz anahtarların dakikalık/günlük sınırları vardır (ayrıntılı tablo Word
 dokümanında). Sınır dolarsa yalnızca o sistemin kutusunda uyarı çıkar.
 
-
 ÜCRETLİ SİSTEMLER (ChatGPT, Claude, DeepSeek)
----------------------------------------------
-Listede "Satın al" etiketiyle görünürler. Tıklanınca "Satın alma ve API
-anahtarı" penceresi açılır:
+  Listede "Satın al" etiketiyle görünürler. Tıklanınca "Satın alma ve API
+  anahtarı" penceresi açılır:
   - "Satın alma sayfasını aç" firmanın resmi ödeme sayfasını tarayıcıda açar.
   - Kredi yüklenip anahtar oluşturulduktan sonra anahtar bu pencereye
     yapıştırılır; sistem diğerleri gibi cevap vermeye başlar.
-Program kart bilgisi almaz; ödeme yalnızca firmanın kendi sitesinde yapılır.
-Anahtarı olmayan ücretli sisteme hiçbir istek gönderilmez.
+  Program kart bilgisi almaz; ödeme yalnızca firmanın kendi sitesinde
+  yapılır. Anahtarı olmayan ücretli sisteme hiçbir istek gönderilmez.
+  Programın çalışması için ücretli sistem GEREKMEZ.
 
 
-KAYNAK KODU AÇMA (Visual Studio)
---------------------------------
-1) Visual Studio 2022'yi ".NET masaüstü geliştirme" iş yüküyle kurun
-   (.NET 8 SDK bununla birlikte gelir).
-2) KaynakKod\CokluAI.sln dosyasını açın.
-3) Çözüm Gezgini'nde CokluAI.App projesine sağ tıklayıp "Başlangıç Projesi
-   Olarak Ayarla" deyin ve F5 ile çalıştırın.
-4) Formları tasarım görünümünde görmek için Çözüm Gezgini'nde MainForm.cs,
-   AskPage.cs, HistoryPage.cs, FeedbackPage.cs veya KeyDialog.cs dosyasına
-   çift tıklayın (kod açıksa Shift+F7). Ekran ölçeği %100'den farklıysa
-   üstte "DPI Algılamayan Modda açmayı deneyin" uyarısı çıkabilir; bu
-   yalnızca tasarım görünümünü etkiler, programın çalışmasını etkilemez.
-5) Anahtarlar için ya program içinden ekleyin ya da KaynakKod klasörüne
-   (CokluAI.sln'nin yanına) .env dosyası koyun; Visual Studio'dan
-   çalıştırırken program .env dosyasını üst klasörlerde de arar.
-   (Anahtarlı teslim paketinde bu .env dosyası KaynakKod klasöründe
-   hazırdır; F5 ile doğrudan çalışır.)
-6) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (35 test; gerçek API
-   çağrısı yapmaz, anahtar gerektirmez). Komut satırından: dotnet test
-7) Exe'yi ve teslim zip'ini yeniden üretmek için: KaynakKod\paketle.bat
+6. SORUN GİDERME
+----------------
 
+A) PROGRAMI AÇARKEN
+- "Bilgisayarınız Windows tarafından korundu":
+  "Ek bilgi" → "Yine de çalıştır". (İmzasız programlarda normaldir.)
+- Antivirüs exe'yi siliyor veya engelliyor:
+  Tek dosyalık .NET programları bazen yanlışlıkla şüpheli görülür.
+  Antivirüsün karantinasından geri yükleyip CokluAI klasörüne izin verin
+  ya da programı Yol 2 ile (Visual Studio) çalıştırın.
+- "providers.json dosyası bulunamadı":
+  Program zip'in içinden çalıştırılmış ya da exe tek başına başka bir
+  klasöre kopyalanmıştır. Zip'i tamamen ayıklayın (Bölüm 2); CokluAI.exe
+  Uygulama klasöründeki diğer dosyalarla birlikte durmalıdır.
+- "Bu uygulama bilgisayarınızda çalışamaz" / çift tıklayınca hiçbir şey
+  olmuyor: Windows 32 bit veya Windows 7/8 olabilir; 64 bit Windows 10/11
+  gerekir (Bölüm 1).
+- "Anahtar kaydedilemedi: programın klasörüne yazma izni yok":
+  Program "Program Files" gibi korumalı bir klasördedir. CokluAI klasörünü
+  Masaüstü veya Belgeler'e taşıyın.
+- Pencere bulanık görünüyor: Farklı ölçekli ikinci bir ekranda açılmıştır;
+  programı ana ekranda açın.
 
-SORUN GİDERME
--------------
-- "Anahtar tanımlı değil": .env dosyası CokluAI.exe ile aynı klasörde mi,
-  adı tam olarak ".env" mi?
-- Kırmızı nokta / "Bağlantı yok": internet bağlantısını kontrol edip
-  "Bağlantıları test et" düğmesine basın.
-- "Anahtar hatası": anahtar yanlış veya iptal edilmiş; kutudaki
-  "Anahtarı güncelle" düğmesiyle ya da sisteme tıklayarak yeni anahtar girin.
-- "Kota doldu": ücretsiz kotanın dakikalık/günlük sınırı dolmuştur; biraz
-  bekleyip tekrar deneyin.
-- "Kredi gerekli": ücretli sistemin bakiyesi bitmiştir; kutudaki "Kredi
-  yükle" düğmesi ödeme sayfasını açar.
-- Geçmiş ve geri bildirimler Uygulama\data\app.db dosyasında, kayıtlar
-  Uygulama\logs\app.log dosyasında tutulur. API anahtarları log dosyasına
-  ve ekrana yazılmaz.
+B) YAPAY ZEKÂ SİSTEMLERİ VE ANAHTARLAR
+- Bütün sistemler gri, "Anahtar tanımlı değil":
+  Anahtarsız paket kullanılıyordur (Bölüm 5) ya da .env dosyası yanlış
+  yerdedir. .env, CokluAI.exe ile aynı klasörde olmalı ve adı tam olarak
+  ".env" olmalıdır (".env.txt" değil). Dosya uzantılarını görmek için:
+  Dosya Gezgini → Görünüm → (Göster) → "Dosya adı uzantıları".
+- Kırmızı nokta, "Bağlantı yok" veya "Servise bağlanılamadı":
+  İnternet bağlantısını kontrol edip "Bağlantıları test et"e basın.
+  Okul/kurum ağları yapay zekâ sitelerini engelleyebilir; bu durumda başka
+  bir ağ (ör. telefonun internet paylaşımı) deneyin. Bilgisayarın tarih ve
+  saati yanlışsa güvenli bağlantı kurulamaz; tarih/saati düzeltin.
+- "Zaman aşımı":
+  Servis belirlenen sürede (60 sn, yerel modelde 180 sn) cevap vermemiştir.
+  Tekrar deneyin; diğer sistemlerin cevapları etkilenmez.
+- "Anahtar hatası" (API anahtarı geçersiz veya yetkisiz):
+  Anahtar yanlış, süresi dolmuş veya iptal edilmiştir. Sisteme tıklayıp
+  yeni anahtar girin; Bölüm 5'teki ücretsiz anahtarlar birkaç dakikada
+  alınabilir.
+- "Kota doldu" (kullanım limiti doldu):
+  Ücretsiz kotanın dakikalık/günlük sınırı dolmuştur. Biraz bekleyip
+  tekrar deneyin; diğer sistemler çalışmaya devam eder.
+- "Servis şu an çok yoğun" (HTTP 503):
+  Servis geçici olarak yoğundur; birkaç dakika sonra tekrar deneyin.
+  Ortak cevap bu durumda kendiliğinden sıradaki sistem tarafından üretilir.
+- "Kredi gerekli" / "Satın al":
+  Ücretli sistemdir; kredi yüklenmeden cevap vermez. Ücretsiz sistemler
+  programın bütün özellikleri için yeterlidir.
+- Yerel Model (Ollama) kırmızı, "Ollama çalışmıyor veya kurulu değil":
+  Normaldir; Ollama isteğe bağlıdır (Bölüm 5). Diğer sistemler etkilenmez.
+- "Karşılaştırma için en az 2 başarılı cevap gerekir":
+  Yalnızca bir sistem cevap vermiştir. Bağlantıyı kontrol edin veya daha
+  fazla sistemin anahtarını ekleyin.
+
+C) VISUAL STUDIO
+- Projeler "(yüklenmedi)" görünüyor veya "proje türü desteklenmiyor":
+  ".NET masaüstü geliştirme" iş yükü eksiktir. Visual Studio Installer →
+  Değiştir → bu iş yükünü işaretleyip kurun.
+- "NETSDK1045: Geçerli .NET SDK, .NET 8.0 hedeflemeyi desteklemiyor":
+  Visual Studio eskidir. Visual Studio Installer → Güncelleştir (17.8+).
+- "NU1301" veya paketler indirilemiyor:
+  İlk derlemede internet gerekir. Bağlantıyı kontrol edip Çözüm Gezgini'nde
+  çözüme sağ tıklayın → "NuGet Paketlerini Geri Yükle", sonra yeniden
+  derleyin.
+- "Sınıf kitaplığı çıktı türüne sahip bir proje doğrudan başlatılamaz":
+  Başlangıç projesi yanlış seçilmiştir. CokluAI.App'e sağ tıklayın →
+  "Başlangıç Projesi Olarak Ayarla".
+- F5'te ".NET Desktop Runtime 8 gerekli" uyarısı (Visual Studio'nun daha
+  yeni bir sürümü kullanılıyorsa çıkabilir):
+  https://dotnet.microsoft.com/download/dotnet/8.0 adresinden
+  ".NET Desktop Runtime 8.0 — Windows x64" kurun ya da Visual Studio
+  Installer → Değiştir → "Tek tek bileşenler" (Individual components)
+  sekmesinde ".NET 8.0 Runtime" bileşenini işaretleyin.
+  Yol 1'deki exe bundan etkilenmez.
+- "net8.0 artık desteklenmiyor" uyarısı (NETSDK1138):
+  Yalnızca bir uyarıdır, derlemeyi ve çalışmayı engellemez (.NET 8'in
+  destek süresiyle ilgilidir; ayrıntı Word dokümanı Bölüm 3).
+- Form açılınca tasarımcıda hata sayfası çıkıyor:
+  Önce Derle → Çözümü Derle yapın, sonra form sekmesini kapatıp yeniden
+  açın. Düzelmezse Derle → Çözümü Temizle, ardından Çözümü Yeniden Derle.
+- Form dosyası tasarım yerine kod olarak açılıyor:
+  Dosyaya sağ tıklayın → "Tasarımcıyı Görüntüle" (Shift+F7).
+- Tasarımcının üstünde "DPI Algılamayan Modda açmayı deneyin" uyarısı:
+  Ekran ölçeği %100'den farklı olduğu için çıkar. Uyarıdaki bağlantıyla
+  Visual Studio yeniden başlatılırsa form, çalışırken göründüğü oranlarla
+  gösterilir. Yalnızca tasarım görünümünü etkiler.
+- F5 ile açılınca bütün sistemler "Anahtar tanımlı değil":
+  .env dosyası KaynakKod klasöründe (CokluAI.sln'nin yanında) olmalıdır
+  (Bölüm 4, adım 5).
+- Derlerken "dosya başka bir işlem tarafından kullanılıyor" (MSB3027):
+  Program hâlâ açıktır; programı kapatıp yeniden derleyin.
+
+D) VERİLER
+- Geçmiş ve geri bildirimler Uygulama\data\app.db dosyasında, hata
+  kayıtları Uygulama\logs\app.log dosyasında tutulur. Klasör yazılamıyorsa
+  %LOCALAPPDATA%\CokluAI kullanılır.
+- Visual Studio'dan çalıştırıldığında veriler
+  KaynakKod\src\CokluAI.App\bin\Debug\net8.0-windows\data klasöründe
+  tutulur (exe'nin geçmişinden ayrıdır).
+- API anahtarları log dosyasına ve ekrana yazılmaz.
