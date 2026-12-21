@@ -130,6 +130,8 @@ async def _ask_openai_compat(provider, messages, client, json_mode) -> str:
     body = {"model": provider.model, "messages": messages}
     if json_mode and provider.supports_json:
         body["response_format"] = {"type": "json_object"}
+    if provider.max_tokens:
+        body["max_tokens"] = provider.max_tokens
     data = await _post(client, provider, provider.resolved_base_url + "/chat/completions", headers, body)
     try:
         return data["choices"][0]["message"].get("content") or ""

@@ -57,6 +57,10 @@ class Provider:
     supports_json: bool = False     # JSON cevap modu destekleniyor mu
     health_url: str | None = None   # Baglanti testi icin ozel adres (yoksa /models)
     fallback_model: str | None = None  # Ana model mesgulse/limiti doluysa denenecek model
+    # En fazla cevap uzunlugu (token). Yalnizca varsayilani cok kisa olan servislere yazilir:
+    # Cloudflare Workers AI yazilmazsa ~256 token'da cevabi keser. OpenAI'nin yeni modelleri
+    # bu alani reddettigi icin herkese gonderilmez.
+    max_tokens: int | None = None
 
     def required_env(self) -> list[str]:
         """Bu sistemin calismasi icin .env dosyasinda dolu olmasi gereken degiskenler."""
