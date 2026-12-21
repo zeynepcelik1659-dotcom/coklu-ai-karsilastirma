@@ -168,7 +168,17 @@ internal sealed class KeyDialog : Form
         {
             var value = box.Text.Trim();
             if (value.Length == 0) continue;
-            _env.Set(name, value);
+            try
+            {
+                _env.Set(name, value);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+                // Program, yazma izni olmayan bir klasorde (or. Program Files) olabilir.
+                ShowResult("Anahtar kaydedilemedi: programın klasörüne yazma izni yok. CokluAI klasörünü " +
+                           "Masaüstü veya Belgeler gibi bir yere taşıyıp tekrar deneyin.", Theme.Err);
+                return;
+            }
             box.Text = "";
             box.PlaceholderText = "(kayıtlı — değiştirmek için yeni değeri yazın)";
             changed++;

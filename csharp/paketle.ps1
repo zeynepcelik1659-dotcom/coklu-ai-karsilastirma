@@ -1,0 +1,117 @@
+# Hocaya / baska bir bilgisayara verilecek C# teslim paketini (zip) olusturur.
+#
+# Paketin icinde:
+#   Uygulama\   -> CokluAI.exe (kurulum gerektirmez, .NET de gerekmez), providers.json, .env.example
+#   KaynakKod\  -> Visual Studio cozumu (CokluAI.sln), kaynak kodlar ve testler
+#   KURULUM.txt -> baska bilgisayarda calistirma adimlari
+#
+# Pakete GIRMEYENLER: bin, obj, publish, data, logs ve - aksi istenmedikce - .env (API anahtarlari).
+#
+# Kullanim:
+#   paketle.bat                 anahtarsiz paket (GitHub'a da konabilir)
+#   paketle.bat -Anahtarlarla   .env de eklenir; YALNIZCA hocaya ozel teslim icin
+
+param([switch]$Anahtarlarla)
+
+$ErrorActionPreference = 'Stop'
+$csharp = $PSScriptRoot
+$root = Split-Path $csharp -Parent
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+
+# .env dosyasini bul: once csharp klasoru, sonra proje kok klasoru
+$envPath = @("$csharp\.env", "$root\.env") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($Anahtarlarla -and -not $envPath) {
+    Write-Host "[HATA] .env dosyasi bulunamadi. Once anahtarlari .env dosyasina yazin." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "1/4  Uygulama derleniyor (tek dosyalik exe)..."
+$publish = Join-Path $csharp 'publish\app'
+if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
+dotnet publish "$csharp\src\CokluAI.App" -c Release -o $publish -nologo -v q
+if ($LASTEXITCODE -ne 0) { Write-Host "[HATA] Derleme basarisiz." -ForegroundColor Red; exit 1 }
+
+Write-Host "2/4  Testler calistiriliyor..."
+dotnet test "$csharp\tests\CokluAI.Tests" -nologo -v q
+if ($LASTEXITCODE -ne 0) { Write-Host "[HATA] Testler basarisiz; paket olusturulmadi." -ForegroundColor Red; exit 1 }
+
+Write-Host "3/4  Paket klasoru hazirlaniyor..."
+$stamp = Get-Date -Format 'yyyyMMdd-HHmm'
+$suffix = if ($Anahtarlarla) { '_ANAHTARLI' } else { '' }
+$name = "CokluAI_CSharp_teslim_$stamp$suffix"
+$outDir = Join-Path $root 'teslim'
+$stage = Join-Path $outDir $name
+$top = Join-Path $stage 'CokluAI'
+New-Item -ItemType Directory -Force "$top\Uygulama", "$top\KaynakKod" | Out-Null
+
+# Uygulama: exe ve yanindaki ayar dosyalari
+Copy-Item "$publish\CokluAI.exe", "$publish\providers.json", "$publish\.env.example" "$top\Uygulama"
+
+# Kaynak kod: derleme ciktilari ve gizli dosyalar haric
+$skipDirs = @('bin', 'obj', 'publish', '.vs', 'data', 'logs', 'TestResults')
+Get-ChildItem $csharp -Recurse -File -Force | ForEach-Object {
+    $rel = $_.FullName.Substring($csharp.Length + 1)
+    $parts = $rel -split '\\'
+    if ($parts | Where-Object { $skipDirs -contains $_ }) { return }
+    if ($_.Name -eq '.env' -or $_.Name -like '*.user' -or $_.Name -like '*.suo') { return }
+    $dest = Join-Path "$top\KaynakKod" $rel
+    New-Item -ItemType Directory -Force (Split-Path $dest -Parent) | Out-Null
+    Copy-Item $_.FullName $dest
+}
+
+# Kurulum talimati (README'nin kisa hali) en uste
+Copy-Item "$csharp\KURULUM.txt" "$top\KURULUM.txt"
+
+$kept = @(); $dropped = @()
+if ($Anahtarlarla) {
+    # Yalnizca uygulamanin kullandigi ve dolu olan ayarlar pakete girer
+    $used = [System.Collections.Generic.HashSet[string]]::new([string[]]@('MAX_QUESTION_CHARS', 'SUMMARY_PROVIDERS'))
+    $providers = Get-Content "$publish\providers.json" -Raw -Encoding utf8 | ConvertFrom-Json
+    foreach ($p in $providers.providers) {
+        if ($p.api_key_env) { [void]$used.Add($p.api_key_env) }
+        foreach ($m in [regex]::Matches([string]$p.base_url, '\{([A-Z0-9_]+)\}')) { [void]$used.Add($m.Groups[1].Value) }
+    }
+    $lines = @()
+    foreach ($line in [IO.File]::ReadAllLines($envPath, $utf8)) {
+        if ($line.TrimStart().StartsWith('#') -or -not $line.Contains('=')) { continue }
+        $i = $line.IndexOf('=')
+        $key = $line.Substring(0, $i).Trim(); $value = $line.Substring($i + 1).Trim()
+        if (-not $value) { continue }
+        if ($used.Contains($key)) { $lines += "$key=$value"; $kept += $key } else { $dropped += $key }
+    }
+    [IO.File]::WriteAllText("$top\Uygulama\.env", (($lines -join "`r`n") + "`r`n"), $utf8)
+}
+
+Write-Host "4/4  Zip olusturuluyor..."
+$zip = Join-Path $outDir "$name.zip"
+if (Test-Path $zip) { Remove-Item $zip -Force }
+# Compress-Archive (PowerShell 5) yol ayiraci olarak "\" yazar; bazi zip programlari bunu
+# yanlis okur. Bu yuzden zip, standart "/" ayiraciyla .NET uzerinden olusturulur.
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
+try {
+    Get-ChildItem $top -Recurse -File -Force | ForEach-Object {
+        $entry = 'CokluAI/' + $_.FullName.Substring($top.Length + 1).Replace('\', '/')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, $entry, 'Optimal')
+    }
+} finally {
+    $archive.Dispose()
+}
+Remove-Item $stage -Recurse -Force
+
+$fileCount = (Get-ChildItem $publish -File).Count
+Write-Host ""
+Write-Host "Teslim paketi olusturuldu:" -ForegroundColor Green
+Write-Host "  $zip  ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
+if ($Anahtarlarla) {
+    Write-Host ""
+    Write-Host ("Pakete konan ayarlar : " + ($kept -join ', '))
+    if ($dropped) { Write-Host ("Kullanilmadigi icin pakete KONMAYANLAR: " + ($dropped -join ', ')) }
+    Write-Host ""
+    Write-Host "[DIKKAT] Bu paket API anahtarlarinizi iceriyor. GitHub'a veya herkese acik bir yere" -ForegroundColor Yellow
+    Write-Host "yuklemeyin; yalnizca hocaya ozel olarak verin. Degerlendirme bitince anahtarlari yenileyin." -ForegroundColor Yellow
+} else {
+    Write-Host ""
+    Write-Host "Bu pakette API anahtari yok. Karsi tarafta anahtarlar uygulama icinden (sistem kartina"
+    Write-Host "tiklayarak) ya da Uygulama klasorundeki .env dosyasina yazilarak eklenir (KURULUM.txt)."
+}
