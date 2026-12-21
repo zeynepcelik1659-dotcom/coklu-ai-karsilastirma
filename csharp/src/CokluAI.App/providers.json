@@ -9,6 +9,7 @@
       "fallback_model": "gemini-flash-latest",
       "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
       "api_key_env": "GEMINI_API_KEY",
+      "keys_url": "https://aistudio.google.com/apikey",
       "color": "#4f8cff",
       "timeout": 60
     },
@@ -19,6 +20,7 @@
       "model": "openai/gpt-oss-120b",
       "base_url": "https://api.groq.com/openai/v1",
       "api_key_env": "GROQ_API_KEY",
+      "keys_url": "https://console.groq.com/keys",
       "color": "#10b981",
       "supports_json": true,
       "timeout": 60
@@ -30,6 +32,7 @@
       "model": "qwen/qwen3.8-27b",
       "base_url": "https://api.groq.com/openai/v1",
       "api_key_env": "GROQ_API_KEY",
+      "keys_url": "https://console.groq.com/keys",
       "color": "#8b5cf6",
       "timeout": 60
     },
@@ -41,6 +44,7 @@
       "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
       "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=llama-3.3&per_page=20",
       "api_key_env": "CLOUDFLARE_API_TOKEN",
+      "keys_url": "https://dash.cloudflare.com/profile/api-tokens",
       "color": "#0ea5e9",
       "timeout": 60
     },
@@ -52,6 +56,7 @@
       "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
       "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=mistral-small&per_page=20",
       "api_key_env": "CLOUDFLARE_API_TOKEN",
+      "keys_url": "https://dash.cloudflare.com/profile/api-tokens",
       "color": "#f97316",
       "timeout": 60
     },
