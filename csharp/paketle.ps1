@@ -9,7 +9,8 @@
 #
 # Kullanim:
 #   paketle.bat                 anahtarsiz paket (GitHub'a da konabilir)
-#   paketle.bat -Anahtarlarla   .env de eklenir; YALNIZCA hocaya ozel teslim icin
+#   paketle.bat -Anahtarlarla   .env de eklenir (Uygulama\ ve KaynakKod\ icine);
+#                               YALNIZCA hocaya ozel teslim icin
 
 param([switch]$Anahtarlarla)
 
@@ -81,7 +82,12 @@ if ($Anahtarlarla) {
         if (-not $value) { continue }
         if ($used.Contains($key)) { $lines += "$key=$value"; $kept += $key } else { $dropped += $key }
     }
-    [IO.File]::WriteAllText("$top\Uygulama\.env", (($lines -join "`r`n") + "`r`n"), $utf8)
+    $envText = ($lines -join "`r`n") + "`r`n"
+    # Exe kendi klasorundeki .env'i okur. Visual Studio'dan (F5) calistirirken program .env'i
+    # bin klasorunun ust klasorlerinde arar; Uygulama klasoru o yolda olmadigi icin ayni dosya
+    # CokluAI.sln'nin yanina da konur.
+    [IO.File]::WriteAllText("$top\Uygulama\.env", $envText, $utf8)
+    [IO.File]::WriteAllText("$top\KaynakKod\.env", $envText, $utf8)
 }
 
 Write-Host "4/4  Zip olusturuluyor..."
