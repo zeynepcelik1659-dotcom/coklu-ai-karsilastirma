@@ -136,6 +136,7 @@ public sealed class AiClient
             var chat = new JsonArray(messages
                 .Select(m => (JsonNode)new JsonObject { ["role"] = m.Role, ["content"] = m.Content }).ToArray());
             body = new JsonObject { ["model"] = p.Model, ["messages"] = chat };
+            if (p.MaxTokens is int maxTokens) body["max_tokens"] = maxTokens;
             if (jsonMode && p.SupportsJson) body["response_format"] = new JsonObject { ["type"] = "json_object" };
             request = new HttpRequestMessage(HttpMethod.Post, p.ResolvedBaseUrl(_env) + "/chat/completions");
             if (apiKey.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);

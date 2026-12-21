@@ -34,7 +34,7 @@ public sealed class TestContext : IDisposable
         {
           "providers": [
             {"id": "a", "name": "Sistem A", "company": "Test", "model": "model-a", "base_url": "https://a.test/v1", "api_key_env": "TEST_KEY_A", "supports_json": true},
-            {"id": "b", "name": "Sistem B", "company": "Test", "model": "model-b", "base_url": "https://b.test/v1", "api_key_env": "TEST_KEY_B"},
+            {"id": "b", "name": "Sistem B", "company": "Test", "model": "model-b", "base_url": "https://b.test/v1", "api_key_env": "TEST_KEY_B", "max_tokens": 2048},
             {"id": "c", "name": "Sistem C", "company": "Test", "model": "model-c", "base_url": "https://c.test/v1", "api_key_env": "TEST_KEY_C", "timeout": 1},
             {"id": "d", "name": "Sistem D", "company": "Test", "model": "model-d", "base_url": "https://d.test/v1", "api_key_env": "TEST_KEY_D_YOK"},
             {"id": "claude-test", "name": "Claude Test", "company": "Test", "model": "claude-x", "type": "anthropic", "base_url": "https://anthropic.test/v1", "api_key_env": "TEST_KEY_E"},

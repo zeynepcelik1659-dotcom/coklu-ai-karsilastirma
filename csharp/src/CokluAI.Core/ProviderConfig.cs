@@ -29,6 +29,13 @@ public sealed class ProviderConfig
     /// <summary>Ana model cok yogunsa (503) veya limiti dolduysa (429) denenecek model.</summary>
     [JsonPropertyName("fallback_model")] public string? FallbackModel { get; set; }
 
+    /// <summary>
+    /// En fazla cevap uzunlugu (token). Yalnizca varsayilani cok kisa olan servisler icin
+    /// yazilir (Cloudflare Workers AI varsayilan olarak ~256 token'da cevabi keser).
+    /// OpenAI'nin yeni modelleri bu alani kabul etmedigi icin herkese gonderilmez.
+    /// </summary>
+    [JsonPropertyName("max_tokens")] public int? MaxTokens { get; set; }
+
     /// <summary>Ucretli sistemler icin resmi odeme (kredi yukleme) sayfasi.</summary>
     [JsonPropertyName("purchase_url")] public string? PurchaseUrl { get; set; }
 

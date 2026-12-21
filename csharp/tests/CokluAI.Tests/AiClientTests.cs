@@ -124,6 +124,18 @@ public class AiClientTests
     }
 
     [Fact]
+    public async Task Cevap_uzunlugu_siniri_yalnizca_tanimli_sistemlere_gonderilir()
+    {
+        // Cloudflare gibi varsayilani kisa olan servislerde cevap yarida kesilmesin diye
+        // max_tokens gonderilir; tanimlanmayan sistemlere (or. OpenAI) bu alan eklenmez.
+        using var t = new TestContext();
+        await t.Client.AskAsync(t.P("b"), Messages);
+        await t.Client.AskAsync(t.P("a"), Messages);
+        Assert.Equal(2048, JsonNode.Parse(t.Handler.Calls[0].Body)!["max_tokens"]!.GetValue<int>());
+        Assert.Null(JsonNode.Parse(t.Handler.Calls[1].Body)!["max_tokens"]);
+    }
+
+    [Fact]
     public async Task Ana_model_mesgulse_yedek_model_kullanilir()
     {
         using var t = new TestContext((_, body, _) =>
