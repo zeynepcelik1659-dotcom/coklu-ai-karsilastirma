@@ -87,7 +87,7 @@ KAYNAK KODU AÇMA (Visual Studio)
 4) Anahtarlar için ya program içinden ekleyin ya da KaynakKod klasörüne
    (CokluAI.sln'nin yanına) .env dosyası koyun; Visual Studio'dan
    çalıştırırken program .env dosyasını üst klasörlerde de arar.
-5) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (34 test; gerçek API
+5) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (35 test; gerçek API
    çağrısı yapmaz, anahtar gerektirmez). Komut satırından: dotnet test
 6) Exe'yi ve teslim zip'ini yeniden üretmek için: KaynakKod\paketle.bat
 

@@ -61,6 +61,8 @@ Get-ChildItem $csharp -Recurse -File -Force | ForEach-Object {
 
 # Kurulum talimati (README'nin kisa hali) en uste
 Copy-Item "$csharp\KURULUM.txt" "$top\KURULUM.txt"
+$doc = Join-Path (Split-Path $csharp -Parent) "docs\Proje_Dokumantasyonu_CSharp.docx"
+if (Test-Path $doc) { Copy-Item $doc "$top\Proje_Dokumantasyonu.docx" }
 
 $kept = @(); $dropped = @()
 if ($Anahtarlarla) {
