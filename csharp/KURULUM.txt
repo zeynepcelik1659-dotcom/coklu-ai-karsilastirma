@@ -84,12 +84,17 @@ KAYNAK KODU AÇMA (Visual Studio)
 2) KaynakKod\CokluAI.sln dosyasını açın.
 3) Çözüm Gezgini'nde CokluAI.App projesine sağ tıklayıp "Başlangıç Projesi
    Olarak Ayarla" deyin ve F5 ile çalıştırın.
-4) Anahtarlar için ya program içinden ekleyin ya da KaynakKod klasörüne
+4) Formları tasarım görünümünde görmek için Çözüm Gezgini'nde MainForm.cs,
+   AskPage.cs, HistoryPage.cs, FeedbackPage.cs veya KeyDialog.cs dosyasına
+   çift tıklayın (kod açıksa Shift+F7). Ekran ölçeği %100'den farklıysa
+   üstte "DPI Algılamayan Modda açmayı deneyin" uyarısı çıkabilir; bu
+   yalnızca tasarım görünümünü etkiler, programın çalışmasını etkilemez.
+5) Anahtarlar için ya program içinden ekleyin ya da KaynakKod klasörüne
    (CokluAI.sln'nin yanına) .env dosyası koyun; Visual Studio'dan
    çalıştırırken program .env dosyasını üst klasörlerde de arar.
-5) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (35 test; gerçek API
+6) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (35 test; gerçek API
    çağrısı yapmaz, anahtar gerektirmez). Komut satırından: dotnet test
-6) Exe'yi ve teslim zip'ini yeniden üretmek için: KaynakKod\paketle.bat
+7) Exe'yi ve teslim zip'ini yeniden üretmek için: KaynakKod\paketle.bat
 
 
 SORUN GİDERME

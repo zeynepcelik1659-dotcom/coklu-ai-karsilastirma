@@ -27,6 +27,15 @@
     <ProjectReference Include="..\CokluAI.Core\CokluAI.Core.csproj" />
   </ItemGroup>
 
+  <!-- Visual Studio bu dosyalari cift tiklayinca Form / UserControl tasarimcisiyla acar -->
+  <ItemGroup>
+    <Compile Update="MainForm.cs" SubType="Form" />
+    <Compile Update="KeyDialog.cs" SubType="Form" />
+    <Compile Update="AskPage.cs" SubType="UserControl" />
+    <Compile Update="HistoryPage.cs" SubType="UserControl" />
+    <Compile Update="FeedbackPage.cs" SubType="UserControl" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="providers.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update=".env.example" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

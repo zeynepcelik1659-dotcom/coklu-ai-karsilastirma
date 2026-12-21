@@ -1,4 +1,3 @@
-using System.Drawing.Drawing2D;
 using System.Text.Json;
 using CokluAI.App.Ui;
 using CokluAI.Core;
@@ -8,8 +7,9 @@ namespace CokluAI.App;
 /// <summary>
 /// Ana pencere: servisleri olusturur, ust menuyu ve sayfalari tasir,
 /// yapay zeka sistemlerinin durumunu (anahtar, baglanti, sorguya dahil mi) yonetir.
+/// Kontroller MainForm.Designer.cs dosyasindadir (Visual Studio tasarimcisi ile acilabilir).
 /// </summary>
-internal sealed class MainForm : Form
+internal sealed partial class MainForm : Form
 {
     private readonly HttpClient _http = new() { Timeout = Timeout.InfiniteTimeSpan };
     private readonly CancellationTokenSource _closing = new();
@@ -19,28 +19,23 @@ internal sealed class MainForm : Form
     private HashSet<string> _turnedOff = new();
     private List<ProviderConfig> _providers = new();
 
-    private readonly Panel _header = new() { Dock = DockStyle.Top };
-    private readonly Panel _host = new() { Dock = DockStyle.Fill, BackColor = Theme.Bg };
     private readonly PillButton[] _nav;
-    private readonly Label _toast = new() { AutoSize = false, Visible = false, TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false };
-    private readonly System.Windows.Forms.Timer _toastTimer = new() { Interval = 2600 };
-    private readonly AskPage _ask;
-    private readonly HistoryPage _history;
-    private readonly FeedbackPage _feedback;
 
     public MainForm()
     {
+        // Ekran olcegi (%100, %125, %150...) tasarimci kontrolleri olusturmadan once belirlenir.
         Theme.Scale = DeviceDpi / 96f;
-        AutoScaleMode = AutoScaleMode.None;
-        Text = "Çoklu AI Karşılaştırma";
-        BackColor = Theme.Bg;
-        ForeColor = Theme.Text;
-        Font = Theme.Font(10);
+        InitializeComponent();
+        Theme.ScaleDesignerLayout(this);
         Icon = Theme.CreateAppIcon();
         MinimumSize = new Size(Theme.S(900), Theme.S(640));
         Size = new Size(Theme.S(1320), Theme.S(900));
-        StartPosition = FormStartPosition.CenterScreen;
-        DoubleBuffered = true;
+        _nav = new[] { btnNavSorgu, btnNavGecmis, btnNavGeriBildirim };
+        Disposed += (_, _) =>
+        {
+            _http.Dispose();
+            _closing.Dispose();
+        };
 
         // servisler
         Settings = AppSettings.Discover(AppContext.BaseDirectory);
@@ -51,29 +46,13 @@ internal sealed class MainForm : Form
         Orchestrator = new Orchestrator(Client, comparer, Db, Settings, Log);
         LoadUiState();
 
-        // ust menu
-        _header.Height = Theme.S(72);
-        _header.Paint += PaintHeader;
-        _nav = new[]
-        {
-            NavButton("Sorgu", 0), NavButton("Geçmiş", 1), NavButton("Geri Bildirimler", 2),
-        };
-        _header.Controls.AddRange(_nav);
-        _header.Resize += (_, _) => LayoutHeader();
-
-        _ask = new AskPage(this) { Dock = DockStyle.Fill };
-        _history = new HistoryPage(this) { Dock = DockStyle.Fill, Visible = false };
-        _feedback = new FeedbackPage(this) { Dock = DockStyle.Fill, Visible = false };
-        _host.Controls.AddRange(new Control[] { _ask, _history, _feedback });
+        // sayfalar servislere baglanir
+        pageAsk.Initialize(this);
+        pageHistory.Initialize(this);
+        pageFeedback.Initialize(this);
         Theme.DarkTitleBar(this);
-        Theme.DarkScrollbars(_ask);
-        Theme.DarkScrollbars(_feedback);
-
-        _toast.Font = Theme.Semi(10);
-        _toastTimer.Tick += (_, _) => { _toast.Visible = false; _toastTimer.Stop(); };
-        Controls.Add(_toast);
-        Controls.Add(_host);
-        Controls.Add(_header);
+        Theme.DarkScrollbars(pageAsk);
+        Theme.DarkScrollbars(pageFeedback);
         SelectPage(0);
     }
 
@@ -99,18 +78,19 @@ internal sealed class MainForm : Form
 
     // ------------------------------------------------------------------ ust menu
 
-    private PillButton NavButton(string text, int index)
-    {
-        var b = new PillButton(text, ButtonKind.Ghost, 10) { BackColor = Theme.Bg };
-        b.Click += (_, _) => SelectPage(index);
-        return b;
-    }
+    private void btnNavSorgu_Click(object? sender, EventArgs e) => SelectPage(0);
+
+    private void btnNavGecmis_Click(object? sender, EventArgs e) => SelectPage(1);
+
+    private void btnNavGeriBildirim_Click(object? sender, EventArgs e) => SelectPage(2);
+
+    private void pnlHeader_Resize(object? sender, EventArgs e) => LayoutHeader();
 
     private void SelectPage(int index)
     {
-        _ask.Visible = index == 0;
-        _history.Visible = index == 1;
-        _feedback.Visible = index == 2;
+        pageAsk.Visible = index == 0;
+        pageHistory.Visible = index == 1;
+        pageFeedback.Visible = index == 2;
         for (var i = 0; i < _nav.Length; i++)
         {
             _nav[i].Kind = i == index ? ButtonKind.Primary : ButtonKind.Ghost;
@@ -119,47 +99,22 @@ internal sealed class MainForm : Form
             _nav[i].Invalidate();
         }
         LayoutHeader();
-        if (index == 1) _history.Reload();
-        if (index == 2) _feedback.Reload();
+        if (index == 1) pageHistory.Reload();
+        if (index == 2) pageFeedback.Reload();
     }
 
+    /// <summary>Logo solda, menu dugmeleri sagda; hepsi seridin dikey ortasinda.</summary>
     private void LayoutHeader()
     {
-        var x = _header.Width - Theme.S(24);
+        if (_nav is null) return; // InitializeComponent sirasinda
+        logo.Location = new Point(Theme.S(24 - AppLogo.InsetPx), (pnlHeader.Height - logo.Height) / 2);
+        var x = pnlHeader.Width - Theme.S(24);
         for (var i = _nav.Length - 1; i >= 0; i--)
         {
             x -= _nav[i].Width;
-            _nav[i].Location = new Point(x, (_header.Height - _nav[i].Height) / 2);
+            _nav[i].Location = new Point(x, (pnlHeader.Height - _nav[i].Height) / 2);
             x -= Theme.S(8);
         }
-    }
-
-    private void PaintHeader(object? sender, PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        Theme.HighQuality(g);
-        using (var bg = new LinearGradientBrush(_header.ClientRectangle, Theme.Hex("#171328"), Theme.Bg, LinearGradientMode.Horizontal))
-            g.FillRectangle(bg, _header.ClientRectangle);
-        using (var line = new Pen(Theme.Border)) g.DrawLine(line, 0, _header.Height - 1, _header.Width, _header.Height - 1);
-
-        var s = Theme.S(34);
-        var top = (_header.Height - s) / 2;
-        using var brush = new LinearGradientBrush(new Rectangle(Theme.S(24), top, s, s), Theme.Accent1, Theme.Accent2, LinearGradientMode.ForwardDiagonal);
-        using var pen = new Pen(brush, Theme.S(3));
-        var r = s * 0.48f;
-        g.DrawEllipse(pen, Theme.S(24), top, r, r);
-        g.DrawEllipse(pen, Theme.S(24) + s - r, top, r, r);
-        g.DrawEllipse(pen, Theme.S(24) + (s - r) / 2, top + s - r, r, r);
-
-        var font = Theme.Font(15, FontStyle.Bold);
-        var textX = Theme.S(24) + s + Theme.S(12);
-        var w1 = TextRenderer.MeasureText(g, "Çoklu", font, Size.Empty, TextFormatFlags.NoPadding).Width;
-        TextRenderer.DrawText(g, "Çoklu", font, new Point(textX, (_header.Height - font.Height) / 2), Theme.Text, TextFormatFlags.NoPadding);
-        using var path = new GraphicsPath();
-        path.AddString("AI", font.FontFamily, (int)font.Style, g.DpiY * font.SizeInPoints / 72f,
-            new Point(textX + w1 + Theme.S(1), (_header.Height - font.Height) / 2), StringFormat.GenericTypographic);
-        using var accent = Theme.AccentBrush(new RectangleF(textX + w1, 0, Theme.S(40), _header.Height));
-        g.FillPath(accent, path);
     }
 
     // ------------------------------------------------------------------ yapay zeka sistemleri
@@ -198,7 +153,7 @@ internal sealed class MainForm : Form
             _chips[p.Id] = chip;
         }
         RefreshChips();
-        _ask.SetChips(_chips.Values);
+        pageAsk.SetChips(_chips.Values);
     }
 
     private void RefreshChips()
@@ -229,12 +184,12 @@ internal sealed class MainForm : Form
         var connected = _health.Values.Count(h => h.Status == "ok");
         var summary = $"{_providers.Count} sistem tanımlı  ·  {usableCount} tanesinin ayarı tamam" +
                       (_health.Count > 0 ? $"  ·  {connected} tanesi bağlı" : "");
-        _ask.SetProviderSummary(summary, ActiveProviders().Count);
+        pageAsk.SetProviderSummary(summary, ActiveProviders().Count);
     }
 
     public async Task RunHealthCheckAsync()
     {
-        _ask.SetHealthBusy(true);
+        pageAsk.SetHealthBusy(true);
         _health.Clear();
         RefreshChips();
         try
@@ -253,7 +208,7 @@ internal sealed class MainForm : Form
         }
         finally
         {
-            if (!IsDisposed) _ask.SetHealthBusy(false);
+            if (!IsDisposed) pageAsk.SetHealthBusy(false);
         }
         RefreshChips();
     }
@@ -318,7 +273,7 @@ internal sealed class MainForm : Form
         var detail = Db.GetQuery(id);
         if (detail is null) { ShowToast("Sorgu bulunamadı", true); return; }
         SelectPage(0);
-        _ask.ShowQuery(detail);
+        pageAsk.ShowQuery(detail);
     }
 
     /// <summary>Geri bildirimi kaydeder; hata varsa kullaniciya gosterilecek mesaj, yoksa null.</summary>
@@ -337,16 +292,22 @@ internal sealed class MainForm : Form
 
     public void ShowToast(string message, bool isError)
     {
-        _toast.Text = message;
-        _toast.BackColor = isError ? Theme.Blend(Theme.Surface2, Theme.Err, 0.25f) : Theme.Surface3;
-        _toast.ForeColor = isError ? Theme.Err : Theme.Text;
-        var size = TextRenderer.MeasureText(message, _toast.Font);
-        _toast.Size = new Size(size.Width + Theme.S(40), Theme.S(42));
-        _toast.Location = new Point((ClientSize.Width - _toast.Width) / 2, ClientSize.Height - _toast.Height - Theme.S(28));
-        _toast.Visible = true;
-        _toast.BringToFront();
-        _toastTimer.Stop();
-        _toastTimer.Start();
+        lblToast.Text = message;
+        lblToast.BackColor = isError ? Theme.Blend(Theme.Surface2, Theme.Err, 0.25f) : Theme.Surface3;
+        lblToast.ForeColor = isError ? Theme.Err : Theme.Text;
+        var size = TextRenderer.MeasureText(message, lblToast.Font);
+        lblToast.Size = new Size(size.Width + Theme.S(40), Theme.S(42));
+        lblToast.Location = new Point((ClientSize.Width - lblToast.Width) / 2, ClientSize.Height - lblToast.Height - Theme.S(28));
+        lblToast.Visible = true;
+        lblToast.BringToFront();
+        tmrToast.Stop();
+        tmrToast.Start();
+    }
+
+    private void tmrToast_Tick(object? sender, EventArgs e)
+    {
+        lblToast.Visible = false;
+        tmrToast.Stop();
     }
 
     // ------------------------------------------------------------------ arayuz tercihleri
@@ -376,16 +337,5 @@ internal sealed class MainForm : Form
         {
             // tercih kaydedilemezse yalnizca bu oturumda gecerli olur
         }
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            _http.Dispose();
-            _closing.Dispose();
-            _toastTimer.Dispose();
-        }
-        base.Dispose(disposing);
     }
 }

@@ -82,18 +82,40 @@ internal sealed class AgreementMatrix : PaintedControl
 /// <summary>Karsilastirma bolumu: tutarlilik halkasi, sayilar, hemfikirlik tablosu ve listeler.</summary>
 internal sealed class ComparisonView : Panel
 {
-    private readonly Func<string, Color> _colorOf;
     private readonly List<Control> _blocks = new();
     private Gauge? _gauge;
 
+    /// <summary>Tasarimci (Visual Studio) bu constructor'i kullanir; renkler calisirken ColorOf ile verilir.</summary>
+    /// <summary>true ise kontrol Visual Studio tasarimcisinda olusturuldu.</summary>
+    private readonly bool _designTime = System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime;
+
+    public ComparisonView() : this(_ => Theme.Hex("#7c8aa5")) { }
+
     public ComparisonView(Func<string, Color> colorOf)
     {
-        _colorOf = colorOf;
+        ColorOf = colorOf;
         BackColor = Theme.Bg;
         DoubleBuffered = true;
     }
 
+    /// <summary>Sistem kimligi veya adindan rengini veren fonksiyon (ana pencere verir).</summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public Func<string, Color> ColorOf { get; set; }
+
     public event EventHandler? HeightChanged;
+
+    /// <summary>
+    /// Ic parcalar kodla ve zaten ekran olcegine gore (Theme.S) olusturulur; tasarimci olceklemesi
+    /// (Theme.ScaleDesignerLayout) bu kontrolun yalnizca kendi konum/boyutunu buyutsun, iclerini ikinci kez degil.
+    /// </summary>
+    protected override bool ScaleChildren => false;
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (_designTime) Theme.PaintDesignPlaceholder(e.Graphics, ClientRectangle, "Karşılaştırma bölümü — sorgu bitince burada oluşur");
+    }
 
     public void ShowLoading(string text) => ShowNotice(text, Theme.Accent2);
 
@@ -140,7 +162,7 @@ internal sealed class ComparisonView : Panel
             var matrixPanel = new RoundedPanel { BackColor = Theme.Bg, Name = "matrix" };
             matrixPanel.Controls.Add(new Label { Text = "Hangi sistem hangi noktada hemfikir?", Font = Theme.Semi(11), ForeColor = Theme.Text, BackColor = Theme.Surface, AutoSize = false, Name = "title" });
             var matrix = new AgreementMatrix();
-            matrix.SetData(c.OrtakNoktalar, summary.UsedProviders.Select(n => (n, _colorOf(n))).ToList());
+            matrix.SetData(c.OrtakNoktalar, summary.UsedProviders.Select(n => (n, ColorOf(n))).ToList());
             matrixPanel.Controls.Add(matrix);
             Add(matrixPanel);
         }
@@ -153,8 +175,8 @@ internal sealed class ComparisonView : Panel
                 Write(box, v.Konu + "\n", Theme.Semi(10), Theme.Text);
                 foreach (var g in v.Gorusler)
                 {
-                    Write(box, "  ● ", Theme.Bold(9.5f), _colorOf(g.Sistem));
-                    if (g.Sistem.Length > 0) Write(box, g.Sistem + ": ", Theme.Semi(9.5f), _colorOf(g.Sistem));
+                    Write(box, "  ● ", Theme.Bold(9.5f), ColorOf(g.Sistem));
+                    if (g.Sistem.Length > 0) Write(box, g.Sistem + ": ", Theme.Semi(9.5f), ColorOf(g.Sistem));
                     Write(box, g.Gorus + "\n", Theme.Font(9.5f), Theme.Muted);
                 }
                 Write(box, "\n", Theme.Font(5), Theme.Text);
@@ -175,8 +197,8 @@ internal sealed class ComparisonView : Panel
         {
             foreach (var x in c.EksikBilgiler)
             {
-                Write(box, "  ● ", Theme.Bold(9.5f), _colorOf(x.Sistem));
-                if (x.Sistem.Length > 0) Write(box, x.Sistem + ": ", Theme.Semi(9.5f), _colorOf(x.Sistem));
+                Write(box, "  ● ", Theme.Bold(9.5f), ColorOf(x.Sistem));
+                if (x.Sistem.Length > 0) Write(box, x.Sistem + ": ", Theme.Semi(9.5f), ColorOf(x.Sistem));
                 Write(box, x.Eksik + "\n", Theme.Font(9.5f), Theme.Muted);
             }
         }));

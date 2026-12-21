@@ -5,7 +5,6 @@ namespace CokluAI.App.Ui;
 /// <summary>Ortak cevap karti: gecisli kenarlik, uyari, cevap, kaynaklar ve yildizla puanlama.</summary>
 internal sealed class SummaryView : Panel
 {
-    private readonly Func<string, Color> _colorOf;
     private readonly RoundedPanel _card = new() { BackColor = Theme.Bg, GradientBorder = true, Radius = 16 };
     private readonly Label _title = Lbl("Ortak Cevap", Theme.Semi(14), Theme.Text);
     private readonly Label _spark = Lbl("✦", Theme.Bold(15), Color.White);
@@ -23,9 +22,15 @@ internal sealed class SummaryView : Panel
     private readonly Label _noticeText = Lbl("", Theme.Font(10), Theme.Warn);
     private string _finalAnswer = "";
 
+    /// <summary>Tasarimci (Visual Studio) bu constructor'i kullanir; renkler calisirken ColorOf ile verilir.</summary>
+    /// <summary>true ise kontrol Visual Studio tasarimcisinda olusturuldu.</summary>
+    private readonly bool _designTime = System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime;
+
+    public SummaryView() : this(_ => Theme.Hex("#7c8aa5")) { }
+
     public SummaryView(Func<string, Color> colorOf)
     {
-        _colorOf = colorOf;
+        ColorOf = colorOf;
         BackColor = Theme.Bg;
         DoubleBuffered = true;
         _spark.TextAlign = ContentAlignment.MiddleCenter;
@@ -46,10 +51,33 @@ internal sealed class SummaryView : Panel
         _spark.BackColor = Theme.Accent1;
     }
 
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public long QueryId { get; set; }
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Func<FeedbackInput, string?>? SendFeedback { get; set; }
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Action<string, bool>? Toast { get; set; }
+    /// <summary>Sistem kimligi veya adindan rengini veren fonksiyon (ana pencere verir).</summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public Func<string, Color> ColorOf { get; set; }
+
     public event EventHandler? HeightChanged;
+
+    /// <summary>
+    /// Ic parcalar kodla ve zaten ekran olcegine gore (Theme.S) olusturulur; tasarimci olceklemesi
+    /// (Theme.ScaleDesignerLayout) bu kontrolun yalnizca kendi konum/boyutunu buyutsun, iclerini ikinci kez degil.
+    /// </summary>
+    protected override bool ScaleChildren => false;
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (_designTime) Theme.PaintDesignPlaceholder(e.Graphics, ClientRectangle, "Ortak cevap kartı — sorgu bitince burada oluşur");
+    }
 
     private static Label Lbl(string text, Font font, Color color) =>
         new() { Text = text, Font = font, ForeColor = color, BackColor = Theme.Surface, AutoSize = false, UseMnemonic = false };
@@ -79,7 +107,7 @@ internal sealed class SummaryView : Panel
             ? $"Bu ortak cevap {s.UsedProviders.Count + s.MissingProviders.Count} sistemden {s.UsedProviders.Count} tanesinin cevabıyla oluşturuldu. Cevap vermeyen: {string.Join(", ", s.MissingProviders)}."
             : "";
         _answer.SetMarkdown(_finalAnswer);
-        _sources.SetChips(s.UsedProviders.Select(n => (n, _colorOf(n))));
+        _sources.SetChips(s.UsedProviders.Select(n => (n, ColorOf(n))));
         _meta.Text = $"Oluşturan: {s.Model ?? "—"}" + (s.DurationMs > 0 ? $"   ·   {Theme.Seconds(s.DurationMs)}" : "");
         _stars.Value = 0;
         _comment.Text = "";
@@ -102,6 +130,7 @@ internal sealed class SummaryView : Panel
         if (error is not null) { Toast?.Invoke(error, true); return; }
         _save.Text = "Kaydedildi";
         _save.Enabled = false;
+        Relayout(); // dugme yeni metne gore boyutlandi; saga yeniden hizala
         Toast?.Invoke("Ortak cevap değerlendirmeniz kaydedildi", false);
     }
 

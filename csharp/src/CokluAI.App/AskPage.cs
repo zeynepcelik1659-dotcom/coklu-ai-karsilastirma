@@ -6,75 +6,14 @@ namespace CokluAI.App;
 
 /// <summary>
 /// Sorgu sayfasi: soru kutusu, yapay zeka sistemleri, cevap kartlari, karsilastirma, ortak cevap
-/// ve genel degerlendirme. Butun bolumler kodla yerlestirilir (genislige gore uyarlanir).
+/// ve genel degerlendirme. Kontroller AskPage.Designer.cs dosyasindadir (Visual Studio tasarimcisi ile acilabilir);
+/// calisirken RelayoutPage bolumleri pencere genisligine gore yeniden yerlestirir.
 /// </summary>
-internal sealed class AskPage : UserControl
+internal sealed partial class AskPage : UserControl
 {
-    private static readonly string[] Examples =
-    {
-        "Yapay zekâ eğitimde nasıl kullanılabilir?",
-        "Bugün Düzce'de hava kaç derece?",
-        "Kuantum bilgisayar nedir? Basitçe anlat.",
-        "Güneş enerjisinin avantajları ve dezavantajları nelerdir?",
-    };
-
-    private readonly MainForm _main;
-    private readonly Panel _content = new() { Dock = DockStyle.Top, BackColor = Theme.Bg };
-    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 60 };
+    private MainForm _main = null!;
     private readonly Stopwatch _watch = new();
-
-    // ust bolum
-    private readonly Label _eyebrow = Lbl("YAPAY ZEKÂ KARŞILAŞTIRMA PLATFORMU", Theme.Semi(8.5f), Theme.Accent2, Theme.Bg);
-    private readonly GradientTitle _title = new("Bir soru, birçok yapay zekâ, tek bir ortak cevap.");
-    private readonly Label _lead = Lbl("Sorunuz aktif bütün yapay zekâlara aynı anda gider. Her biri bağımsız cevap verir, merkezi sistem cevapları karşılaştırıp tek bir ortak cevap oluşturur.",
-        Theme.Font(11), Theme.Muted, Theme.Bg);
-
-    // soru kutusu
-    private readonly RoundedPanel _composer = new() { GradientBorder = true, Radius = 16 };
-    private readonly TextBox _question = new()
-    {
-        Multiline = true, BorderStyle = BorderStyle.None, BackColor = Theme.Surface, ForeColor = Theme.Text,
-        Font = Theme.Font(12), ScrollBars = ScrollBars.Vertical, PlaceholderText = "Sorunuzu yazın…",
-    };
-    private readonly FlowLayoutPanel _examples = new() { BackColor = Theme.Surface, WrapContents = true };
-    private readonly Label _counter = Lbl("0 / 4.000", Theme.Font(9), Theme.Muted, Theme.Surface);
-    private readonly Label _activeCount = Lbl("", Theme.Font(9), Theme.Muted, Theme.Surface);
-    private readonly PillButton _send = new("Gönder", ButtonKind.Primary) { BackColor = Theme.Surface };
-    private readonly Label _privacy = Lbl("Ücretsiz servisler gönderilen soruları modellerini geliştirmek için kullanabilir. Kişisel bilgi yazmayın.  ·  Ctrl + Enter ile gönderebilirsiniz.",
-        Theme.Font(8.5f), Theme.Muted, Theme.Surface);
-
-    // sistemler
-    private readonly RoundedPanel _providersPanel = new();
-    private readonly Label _providersTitle = Lbl("Yapay zekâ sistemleri", Theme.Semi(12.5f), Theme.Text, Theme.Surface);
-    private readonly Label _providersSummary = Lbl("Yükleniyor…", Theme.Font(9), Theme.Muted, Theme.Surface);
-    private readonly PillButton _healthButton = new("Bağlantıları test et", ButtonKind.Ghost) { BackColor = Theme.Surface };
-    private readonly FlowLayoutPanel _chips = new() { BackColor = Theme.Surface, WrapContents = true };
-    private readonly Label _legend = Lbl("●  Yeşil: bağlı    ●  Sarı: uyarı    ●  Kırmızı: hata    ●  Gri: anahtar yok    —   Bir sisteme tıklayarak bu sorguya ekleyin veya çıkarın. Ücretli sistemlerde tıklayınca satın alma ve anahtar penceresi açılır.",
-        Theme.Font(8.5f), Theme.Muted, Theme.Surface);
-
-    private readonly RoundedPanel _errorPanel = new() { BorderColor = Theme.Err, Visible = false };
-    private readonly Label _error = Lbl("", Theme.Font(10), Theme.Err, Theme.Surface);
-
-    // sonuclar
-    private readonly RoundedPanel _echo = new();
-    private readonly Label _echoTag = Lbl("SORU", Theme.Semi(8.5f), Theme.Accent2, Theme.Surface);
-    private readonly Label _echoQuestion = Lbl("", Theme.Semi(12), Theme.Text, Theme.Surface);
-    private readonly Label _echoMeta = Lbl("", Theme.Font(9), Theme.Muted, Theme.Surface);
-    private readonly Label _progressText = Lbl("", Theme.Semi(10), Theme.Text, Theme.Bg);
-    private readonly Label _progressTime = Lbl("", Theme.Font(9), Theme.Muted, Theme.Bg);
-    private readonly SegmentedProgress _progress = new();
-    private readonly SectionTitle _t1 = new("1", "Yapay zekâ cevapları");
-    private readonly SectionTitle _t2 = new("2", "Karşılaştırma");
-    private readonly SectionTitle _t3 = new("3", "Ortak cevap");
     private readonly List<AnswerCard> _cards = new();
-    private readonly ComparisonView _comparison;
-    private readonly SummaryView _summary;
-    private readonly RoundedPanel _general = new();
-    private readonly Label _generalTitle = Lbl("Genel değerlendirme", Theme.Semi(12), Theme.Text, Theme.Surface);
-    private readonly Label _generalHint = Lbl("Bu sorgunun sonuçları hakkında genel görüşünüzü yazın.", Theme.Font(9), Theme.Muted, Theme.Surface);
-    private readonly RoundedPanel _generalHost = new() { Fill = Theme.Surface2, BackColor = Theme.Surface, Radius = 10 };
-    private readonly TextBox _generalBox = new() { Multiline = true, BorderStyle = BorderStyle.None, BackColor = Theme.Surface2, ForeColor = Theme.Text, Font = Theme.Font(10), MaxLength = 2000, PlaceholderText = "Görüşünüz…" };
-    private readonly PillButton _generalSave = new("Kaydet", ButtonKind.Secondary) { BackColor = Theme.Surface };
 
     private bool _resultsVisible;
     private bool _running;
@@ -83,103 +22,102 @@ internal sealed class AskPage : UserControl
     private int _done;
     private int _ok;
 
-    public AskPage(MainForm main)
+    public AskPage()
     {
-        _main = main;
-        BackColor = Theme.Bg;
-        AutoScroll = true;
-        DoubleBuffered = true;
-        _comparison = new ComparisonView(main.ColorOf);
-        _summary = new SummaryView(main.ColorOf) { SendFeedback = main.SendFeedback, Toast = main.ShowToast };
-        Theme.DarkScrollbars(_question);
-        _comparison.HeightChanged += (_, _) => RequestLayout();
-        _summary.HeightChanged += (_, _) => RequestLayout();
-
-        _composer.Controls.AddRange(new Control[] { _question, _examples, _counter, _activeCount, _send, _privacy });
-        foreach (var example in Examples)
-        {
-            var chip = new PillButton(example, ButtonKind.Ghost, 8.5f) { BackColor = Theme.Surface, Margin = new Padding(0, 0, Theme.S(8), Theme.S(8)) };
-            chip.Click += (_, _) => { _question.Text = example; _question.Focus(); _question.SelectionStart = _question.TextLength; };
-            _examples.Controls.Add(chip);
-        }
-        _providersPanel.Controls.AddRange(new Control[] { _providersTitle, _providersSummary, _healthButton, _chips, _legend });
-        _errorPanel.Controls.Add(_error);
-        _echo.Controls.AddRange(new Control[] { _echoTag, _echoQuestion, _echoMeta });
-        _generalHost.Controls.Add(_generalBox);
-        _general.Controls.AddRange(new Control[] { _generalTitle, _generalHint, _generalHost, _generalSave });
-
-        _content.Controls.AddRange(new Control[]
-        {
-            _eyebrow, _title, _lead, _composer, _providersPanel, _errorPanel,
-            _echo, _progressText, _progressTime, _progress, _t1, _t2, _comparison, _t3, _summary, _general,
-        });
-        Controls.Add(_content);
-        SetResultsVisible(false);
-
-        _question.TextChanged += (_, _) => UpdateCounter();
-        _question.KeyDown += async (_, e) =>
-        {
-            if (e.Control && e.KeyCode == Keys.Enter)
-            {
-                e.SuppressKeyPress = true;
-                await SendAsync();
-            }
-        };
-        _send.Click += async (_, _) => await SendAsync();
-        _healthButton.Click += async (_, _) => await _main.RunHealthCheckAsync();
-        _generalSave.Click += (_, _) => SaveGeneral();
-        _timer.Tick += (_, _) => OnTick();
-        _content.SizeChanged += (_, _) => RelayoutPage();
-        _timer.Start();
-        UpdateCounter();
+        InitializeComponent();
     }
 
-    private static Label Lbl(string text, Font font, Color color, Color back) =>
-        new() { Text = text, Font = font, ForeColor = color, BackColor = back, AutoSize = false, UseMnemonic = false };
+    /// <summary>Ana pencere servisleri hazirlayinca cagirir (tasarim gorunumunde cagrilmaz).</summary>
+    public void Initialize(MainForm main)
+    {
+        _main = main;
+        ctlComparison.ColorOf = main.ColorOf;
+        ctlSummary.ColorOf = main.ColorOf;
+        ctlSummary.SendFeedback = main.SendFeedback;
+        ctlSummary.Toast = main.ShowToast;
+        Theme.DarkScrollbars(txtQuestion);
+        UpdateCounter();
+        tmrTick.Start();
+    }
+
+    // ------------------------------------------------------------------ olaylar (tasarimcida baglanir)
+
+    private void txtQuestion_TextChanged(object? sender, EventArgs e) => UpdateCounter();
+
+    private async void txtQuestion_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Control && e.KeyCode == Keys.Enter)
+        {
+            e.SuppressKeyPress = true;
+            await SendAsync();
+        }
+    }
+
+    /// <summary>Ornek soru dugmeleri: dugmenin metni soru kutusuna yazilir.</summary>
+    private void btnExample_Click(object? sender, EventArgs e)
+    {
+        if (sender is not Control button) return;
+        txtQuestion.Text = button.Text;
+        txtQuestion.Focus();
+        txtQuestion.SelectionStart = txtQuestion.TextLength;
+    }
+
+    private async void btnSend_Click(object? sender, EventArgs e) => await SendAsync();
+
+    private async void btnHealth_Click(object? sender, EventArgs e) => await _main.RunHealthCheckAsync();
+
+    private void btnGeneralSave_Click(object? sender, EventArgs e) => SaveGeneral();
+
+    private void ctlResults_HeightChanged(object? sender, EventArgs e) => RequestLayout();
+
+    private void pnlContent_SizeChanged(object? sender, EventArgs e) => RelayoutPage();
+
+    private void tmrTick_Tick(object? sender, EventArgs e) => OnTick();
 
     // ------------------------------------------------------------------ sistemler
 
     public void SetChips(IEnumerable<ProviderChip> chips)
     {
-        _chips.Controls.Clear();
+        flpChips.Controls.Clear();
         foreach (var chip in chips)
         {
             chip.BackColor = Theme.Surface;
             chip.Margin = new Padding(0, 0, Theme.S(10), Theme.S(10));
-            _chips.Controls.Add(chip);
+            flpChips.Controls.Add(chip);
         }
         RelayoutPage();
     }
 
     public void SetProviderSummary(string summary, int activeCount)
     {
-        _providersSummary.Text = summary;
-        _activeCount.Text = activeCount > 0 ? $"{activeCount} yapay zekâ cevap verecek" : "Aktif sistem yok";
+        lblProvidersSummary.Text = summary;
+        lblActiveCount.Text = activeCount > 0 ? $"{activeCount} yapay zekâ cevap verecek" : "Aktif sistem yok";
     }
 
-    public void SetHealthBusy(bool busy) => _healthButton.Busy = busy;
+    public void SetHealthBusy(bool busy) => btnHealth.Busy = busy;
 
     // ------------------------------------------------------------------ soru gonderme
 
     private void UpdateCounter()
     {
+        if (_main is null) return; // tasarim gorunumunde servis yok
         var max = _main.Settings.MaxQuestionChars;
-        var n = _question.TextLength;
-        _counter.Text = $"{n:N0} / {max:N0}".Replace(',', '.');
-        _counter.ForeColor = n > max ? Theme.Err : Theme.Muted;
+        var n = txtQuestion.TextLength;
+        lblCounter.Text = $"{n:N0} / {max:N0}".Replace(',', '.');
+        lblCounter.ForeColor = n > max ? Theme.Err : Theme.Muted;
     }
 
     private void ShowError(string message)
     {
-        _error.Text = message;
-        _errorPanel.Visible = message.Length > 0;
+        lblError.Text = message;
+        pnlError.Visible = message.Length > 0;
         RelayoutPage();
     }
 
     private async Task SendAsync()
     {
         if (_running) return;
-        var question = _question.Text.Trim();
+        var question = txtQuestion.Text.Trim();
         var error = Orchestrator.ValidateQuestion(question, _main.Settings.MaxQuestionChars);
         if (error is not null) { ShowError(error); return; }
         var providers = _main.ActiveProviders();
@@ -191,7 +129,7 @@ internal sealed class AskPage : UserControl
 
         ShowError("");
         _running = true;
-        _send.Busy = true;
+        btnSend.Busy = true;
         PrepareResults(question, providers, "Az önce soruldu");
         _watch.Restart();
         try
@@ -215,7 +153,7 @@ internal sealed class AskPage : UserControl
         {
             _watch.Stop();
             _running = false;
-            _send.Busy = false;
+            btnSend.Busy = false;
         }
     }
 
@@ -232,12 +170,12 @@ internal sealed class AskPage : UserControl
                 break;
             case QueryEventType.SummaryStart:
                 const string waiting = "Bütün cevaplar geldi. Merkezi sistem cevapları karşılaştırıyor…";
-                _comparison.ShowLoading(waiting);
-                _summary.ShowNotice(waiting, Theme.Accent2);
+                ctlComparison.ShowLoading(waiting);
+                ctlSummary.ShowNotice(waiting, Theme.Accent2);
                 break;
             case QueryEventType.Summary:
-                _comparison.ShowSummary(e.Summary!);
-                _summary.ShowSummary(e.Summary!);
+                ctlComparison.ShowSummary(e.Summary!);
+                ctlSummary.ShowSummary(e.Summary!);
                 break;
             case QueryEventType.Done:
                 _main.ShowToast("Sorgu tamamlandı", false);
@@ -249,7 +187,7 @@ internal sealed class AskPage : UserControl
     private void SetQueryId(long id)
     {
         _queryId = id;
-        _summary.QueryId = id;
+        ctlSummary.QueryId = id;
         foreach (var card in _cards) card.QueryId = id;
     }
 
@@ -260,7 +198,7 @@ internal sealed class AskPage : UserControl
     {
         foreach (var card in _cards)
         {
-            _content.Controls.Remove(card);
+            pnlContent.Controls.Remove(card);
             card.Dispose();
         }
         _cards.Clear();
@@ -273,21 +211,21 @@ internal sealed class AskPage : UserControl
             };
             card.HeightChanged += (_, _) => RequestLayout();
             _cards.Add(card);
-            _content.Controls.Add(card);
+            pnlContent.Controls.Add(card);
         }
         _done = _ok = 0;
-        _echoQuestion.Text = question;
-        _echoMeta.Text = $"{meta}  ·  {items.Count} yapay zekâya gönderildi";
-        _progress.Reset(items.Select(i => (i.Id, i.Color)));
-        _progressText.Text = $"0 / {items.Count} yapay zekâ cevap verdi";
-        _progressTime.Text = "";
-        _comparison.ShowLoading("Cevaplar toplanıyor. Hepsi gelince karşılaştırma başlayacak.");
-        _summary.ShowNotice("Cevaplar toplanıyor. Hepsi gelince ortak cevap oluşturulacak.", Theme.Accent2);
-        _generalBox.Text = "";
+        lblEchoQuestion.Text = question;
+        lblEchoMeta.Text = $"{meta}  ·  {items.Count} yapay zekâya gönderildi";
+        prgAnswers.Reset(items.Select(i => (i.Id, i.Color)));
+        lblProgressText.Text = $"0 / {items.Count} yapay zekâ cevap verdi";
+        lblProgressTime.Text = "";
+        ctlComparison.ShowLoading("Cevaplar toplanıyor. Hepsi gelince karşılaştırma başlayacak.");
+        ctlSummary.ShowNotice("Cevaplar toplanıyor. Hepsi gelince ortak cevap oluşturulacak.", Theme.Accent2);
+        txtGeneral.Text = "";
         SetResultsVisible(true);
         RelayoutPage();
         // Yerlesim tamamlandiktan sonra sonuc bolumunun basina kaydir.
-        BeginInvoke(() => AutoScrollPosition = new Point(0, Math.Max(0, _echo.Top - Theme.S(16))));
+        BeginInvoke(() => AutoScrollPosition = new Point(0, Math.Max(0, pnlEcho.Top - Theme.S(16))));
     }
 
     private void ShowResponse(ProviderResult r)
@@ -299,8 +237,8 @@ internal sealed class AskPage : UserControl
         card.SetResult(r, _main.ProviderById(r.ProviderId), allowFeedback: true);
         _done++;
         if (r.IsSuccess) _ok++;
-        _progress.Mark(r.ProviderId, r.IsSuccess);
-        _progressText.Text = _done < _cards.Count
+        prgAnswers.Mark(r.ProviderId, r.IsSuccess);
+        lblProgressText.Text = _done < _cards.Count
             ? $"{_done} / {_cards.Count} yapay zekâ cevap verdi"
             : $"Bütün cevaplar geldi  ·  {_ok} başarılı, {_cards.Count - _ok} başarısız";
     }
@@ -316,26 +254,26 @@ internal sealed class AskPage : UserControl
         foreach (var r in detail.Responses) ShowResponse(r);
         if (detail.Summary is { } s)
         {
-            _comparison.ShowSummary(s);
-            _summary.ShowSummary(s);
+            ctlComparison.ShowSummary(s);
+            ctlSummary.ShowSummary(s);
         }
         else
         {
-            _comparison.ShowNotice("Bu sorgu için karşılaştırma kaydı bulunmuyor.", Theme.Muted);
-            _summary.ShowNotice("Bu sorgu için ortak cevap kaydı bulunmuyor.", Theme.Muted);
+            ctlComparison.ShowNotice("Bu sorgu için karşılaştırma kaydı bulunmuyor.", Theme.Muted);
+            ctlSummary.ShowNotice("Bu sorgu için ortak cevap kaydı bulunmuyor.", Theme.Muted);
         }
-        _progressTime.Text = "";
+        lblProgressTime.Text = "";
         RequestLayout();
     }
 
     private void SaveGeneral()
     {
-        var comment = _generalBox.Text.Trim();
+        var comment = txtGeneral.Text.Trim();
         if (comment.Length == 0) { _main.ShowToast("Lütfen bir değerlendirme yazın", true); return; }
         if (_queryId == 0) { _main.ShowToast("Önce bir sorgu yapın", true); return; }
         var error = _main.SendFeedback(new FeedbackInput { QueryId = _queryId, Target = "general", Comment = comment });
         if (error is not null) { _main.ShowToast(error, true); return; }
-        _generalBox.Text = "";
+        txtGeneral.Text = "";
         _main.ShowToast("Genel değerlendirmeniz kaydedildi", false);
     }
 
@@ -344,11 +282,11 @@ internal sealed class AskPage : UserControl
         if (_running)
         {
             var ms = _watch.ElapsedMilliseconds;
-            _progressTime.Text = Theme.Seconds(ms);
+            lblProgressTime.Text = Theme.Seconds(ms);
             foreach (var card in _cards) card.Tick(ms);
         }
-        _progress.Tick();
-        _comparison.Tick();
+        prgAnswers.Tick();
+        ctlComparison.Tick();
     }
 
     // ------------------------------------------------------------------ yerlesim
@@ -356,7 +294,7 @@ internal sealed class AskPage : UserControl
     private void SetResultsVisible(bool visible)
     {
         _resultsVisible = visible;
-        foreach (var c in new Control[] { _echo, _progressText, _progressTime, _progress, _t1, _t2, _comparison, _t3, _summary, _general })
+        foreach (var c in new Control[] { pnlEcho, lblProgressText, lblProgressTime, prgAnswers, secAnswers, secComparison, ctlComparison, secSummary, ctlSummary, pnlGeneral })
             c.Visible = visible;
     }
 
@@ -369,7 +307,7 @@ internal sealed class AskPage : UserControl
 
     public void RelayoutPage()
     {
-        var total = _content.Width;
+        var total = pnlContent.Width;
         if (total <= 0) return;
         var w = Math.Min(total - Theme.S(56), Theme.S(1180));
         var x = (total - w) / 2;
@@ -377,67 +315,64 @@ internal sealed class AskPage : UserControl
         var gap = Theme.S(18);
         var y = Theme.S(28);
 
-        _eyebrow.TextAlign = ContentAlignment.MiddleCenter;
-        _eyebrow.SetBounds(x, y, w, Theme.S(22));
+        lblEyebrow.SetBounds(x, y, w, Theme.S(22));
         y += Theme.S(30);
-        _title.SetBounds(x, y, w, _title.MeasureHeight(w));
-        y = _title.Bottom + Theme.S(8);
+        ttlHero.SetBounds(x, y, w, ttlHero.MeasureHeight(w));
+        y = ttlHero.Bottom + Theme.S(8);
         var leadW = Math.Min(w, Theme.S(760));
-        var leadH = Theme.TextHeight(_lead.Text, _lead.Font, leadW);
-        _lead.TextAlign = ContentAlignment.TopCenter;
-        _lead.SetBounds(x + (w - leadW) / 2, y, leadW, leadH + Theme.S(4));
-        y = _lead.Bottom + Theme.S(24);
+        var leadH = Theme.TextHeight(lblLead.Text, lblLead.Font, leadW);
+        lblLead.SetBounds(x + (w - leadW) / 2, y, leadW, leadH + Theme.S(4));
+        y = lblLead.Bottom + Theme.S(24);
 
         // soru kutusu
         var inner = w - 2 * p;
-        _question.SetBounds(p, p, inner, Theme.S(92));
-        var exSize = _examples.GetPreferredSize(new Size(inner, 0));
-        _examples.SetBounds(p, _question.Bottom + Theme.S(12), inner, exSize.Height);
-        var footY = _examples.Bottom + Theme.S(8);
-        _send.Location = new Point(w - p - _send.Width, footY);
-        _counter.SetBounds(p, footY + (_send.Height - Theme.S(20)) / 2, Theme.S(110), Theme.S(20));
-        _activeCount.SetBounds(_counter.Right + Theme.S(8), _counter.Top, Theme.S(260), Theme.S(20));
-        var privacyH = Theme.TextHeight(_privacy.Text, _privacy.Font, inner);
-        _privacy.SetBounds(p, _send.Bottom + Theme.S(12), inner, privacyH);
-        _composer.SetBounds(x, y, w, _privacy.Bottom + p);
-        y = _composer.Bottom + gap;
+        txtQuestion.SetBounds(p, p, inner, Theme.S(92));
+        var exSize = flpExamples.GetPreferredSize(new Size(inner, 0));
+        flpExamples.SetBounds(p, txtQuestion.Bottom + Theme.S(12), inner, exSize.Height);
+        var footY = flpExamples.Bottom + Theme.S(8);
+        btnSend.Location = new Point(w - p - btnSend.Width, footY);
+        lblCounter.SetBounds(p, footY + (btnSend.Height - Theme.S(20)) / 2, Theme.S(110), Theme.S(20));
+        lblActiveCount.SetBounds(lblCounter.Right + Theme.S(8), lblCounter.Top, Theme.S(260), Theme.S(20));
+        var privacyH = Theme.TextHeight(lblPrivacy.Text, lblPrivacy.Font, inner);
+        lblPrivacy.SetBounds(p, btnSend.Bottom + Theme.S(12), inner, privacyH);
+        pnlComposer.SetBounds(x, y, w, lblPrivacy.Bottom + p);
+        y = pnlComposer.Bottom + gap;
 
         // sistemler
-        _healthButton.Location = new Point(w - p - _healthButton.Width, p);
-        _providersTitle.SetBounds(p, p - Theme.S(2), inner - _healthButton.Width, Theme.S(26));
-        _providersSummary.SetBounds(p, p + Theme.S(26), inner - _healthButton.Width, Theme.S(20));
-        var chipsSize = _chips.GetPreferredSize(new Size(inner, 0));
-        _chips.SetBounds(p, p + Theme.S(58), inner, chipsSize.Height);
-        var legendH = Theme.TextHeight(_legend.Text, _legend.Font, inner);
-        _legend.SetBounds(p, _chips.Bottom + Theme.S(4), inner, legendH);
-        _providersPanel.SetBounds(x, y, w, _legend.Bottom + p);
-        y = _providersPanel.Bottom + gap;
+        btnHealth.Location = new Point(w - p - btnHealth.Width, p);
+        lblProvidersTitle.SetBounds(p, p - Theme.S(2), inner - btnHealth.Width, Theme.S(26));
+        lblProvidersSummary.SetBounds(p, p + Theme.S(26), inner - btnHealth.Width, Theme.S(20));
+        var chipsSize = flpChips.GetPreferredSize(new Size(inner, 0));
+        flpChips.SetBounds(p, p + Theme.S(58), inner, chipsSize.Height);
+        var legendH = Theme.TextHeight(lblLegend.Text, lblLegend.Font, inner);
+        lblLegend.SetBounds(p, flpChips.Bottom + Theme.S(4), inner, legendH);
+        pnlProviders.SetBounds(x, y, w, lblLegend.Bottom + p);
+        y = pnlProviders.Bottom + gap;
 
-        if (_errorPanel.Visible)
+        if (pnlError.Visible)
         {
-            var eh = Theme.TextHeight(_error.Text, _error.Font, inner);
-            _error.SetBounds(p, Theme.S(14), inner, eh);
-            _errorPanel.SetBounds(x, y, w, eh + Theme.S(28));
-            y = _errorPanel.Bottom + gap;
+            var eh = Theme.TextHeight(lblError.Text, lblError.Font, inner);
+            lblError.SetBounds(p, Theme.S(14), inner, eh);
+            pnlError.SetBounds(x, y, w, eh + Theme.S(28));
+            y = pnlError.Bottom + gap;
         }
 
         if (_resultsVisible)
         {
-            var qh = Theme.TextHeight(_echoQuestion.Text, _echoQuestion.Font, inner);
-            _echoTag.SetBounds(p, p, inner, Theme.S(18));
-            _echoQuestion.SetBounds(p, p + Theme.S(22), inner, qh);
-            _echoMeta.SetBounds(p, _echoQuestion.Bottom + Theme.S(6), inner, Theme.S(20));
-            _echo.SetBounds(x, y, w, _echoMeta.Bottom + p - Theme.S(4));
-            y = _echo.Bottom + gap;
+            var qh = Theme.TextHeight(lblEchoQuestion.Text, lblEchoQuestion.Font, inner);
+            lblEchoTag.SetBounds(p, p, inner, Theme.S(18));
+            lblEchoQuestion.SetBounds(p, p + Theme.S(22), inner, qh);
+            lblEchoMeta.SetBounds(p, lblEchoQuestion.Bottom + Theme.S(6), inner, Theme.S(20));
+            pnlEcho.SetBounds(x, y, w, lblEchoMeta.Bottom + p - Theme.S(4));
+            y = pnlEcho.Bottom + gap;
 
-            _progressText.SetBounds(x, y, w - Theme.S(100), Theme.S(22));
-            _progressTime.TextAlign = ContentAlignment.MiddleRight;
-            _progressTime.SetBounds(x + w - Theme.S(100), y, Theme.S(100), Theme.S(22));
-            _progress.SetBounds(x, y + Theme.S(28), w, Theme.S(10));
-            y = _progress.Bottom + Theme.S(26);
+            lblProgressText.SetBounds(x, y, w - Theme.S(100), Theme.S(22));
+            lblProgressTime.SetBounds(x + w - Theme.S(100), y, Theme.S(100), Theme.S(22));
+            prgAnswers.SetBounds(x, y + Theme.S(28), w, Theme.S(10));
+            y = prgAnswers.Bottom + Theme.S(26);
 
-            _t1.SetBounds(x, y, w, Theme.S(40));
-            y = _t1.Bottom + Theme.S(12);
+            secAnswers.SetBounds(x, y, w, Theme.S(40));
+            y = secAnswers.Bottom + Theme.S(12);
 
             // cevap kartlari: genis ekranda iki sutun; her kart en kisa sutuna yerlesir
             var cols = w >= Theme.S(760) ? 2 : 1;
@@ -452,99 +387,31 @@ internal sealed class AskPage : UserControl
             }
             y = colY.Max() + Theme.S(10);
 
-            _t2.SetBounds(x, y, w, Theme.S(40));
-            y = _t2.Bottom + Theme.S(12);
-            _comparison.Width = w;
-            _comparison.Location = new Point(x, y);
-            y = _comparison.Bottom + Theme.S(26);
+            secComparison.SetBounds(x, y, w, Theme.S(40));
+            y = secComparison.Bottom + Theme.S(12);
+            ctlComparison.Width = w;
+            ctlComparison.Location = new Point(x, y);
+            y = ctlComparison.Bottom + Theme.S(26);
 
-            _t3.SetBounds(x, y, w, Theme.S(40));
-            y = _t3.Bottom + Theme.S(12);
-            _summary.Width = w;
-            _summary.Location = new Point(x, y);
-            y = _summary.Bottom + Theme.S(26);
+            secSummary.SetBounds(x, y, w, Theme.S(40));
+            y = secSummary.Bottom + Theme.S(12);
+            ctlSummary.Width = w;
+            ctlSummary.Location = new Point(x, y);
+            y = ctlSummary.Bottom + Theme.S(26);
 
-            _generalTitle.SetBounds(p, p, inner, Theme.S(26));
-            _generalHint.SetBounds(p, p + Theme.S(28), inner, Theme.S(20));
-            _generalHost.SetBounds(p, p + Theme.S(56), inner, Theme.S(80));
-            _generalBox.SetBounds(Theme.S(12), Theme.S(10), inner - Theme.S(24), Theme.S(60));
-            _generalSave.Location = new Point(w - p - _generalSave.Width, _generalHost.Bottom + Theme.S(10));
-            _general.SetBounds(x, y, w, _generalSave.Bottom + p);
-            y = _general.Bottom + gap;
+            lblGeneralTitle.SetBounds(p, p, inner, Theme.S(26));
+            lblGeneralHint.SetBounds(p, p + Theme.S(28), inner, Theme.S(20));
+            pnlGeneralHost.SetBounds(p, p + Theme.S(56), inner, Theme.S(80));
+            txtGeneral.SetBounds(Theme.S(12), Theme.S(10), inner - Theme.S(24), Theme.S(60));
+            btnGeneralSave.Location = new Point(w - p - btnGeneralSave.Width, pnlGeneralHost.Bottom + Theme.S(10));
+            pnlGeneral.SetBounds(x, y, w, btnGeneralSave.Bottom + p);
+            y = pnlGeneral.Bottom + gap;
         }
 
-        _content.Height = y + Theme.S(40);
+        pnlContent.Height = y + Theme.S(40);
     }
 
     // Sayfa, odaklanan kontrolu gostermek icin kendiliginden kaydirmasin
     // (cevaplar gelirken kullanicinin okudugu yer kaymasin).
     protected override Point ScrollToControl(Control activeControl) => DisplayRectangle.Location;
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing) _timer.Dispose();
-        base.Dispose(disposing);
-    }
-}
-
-/// <summary>Ortalanmis, buyuk ve "birçok yapay zekâ" kismi gecisli renkli baslik.</summary>
-internal sealed class GradientTitle : PaintedControl
-{
-    private const string Highlight = "birçok yapay zekâ";
-
-    public GradientTitle(string text)
-    {
-        Text = text;
-        Font = Theme.Font(26, FontStyle.Bold);
-    }
-
-    public int MeasureHeight(int width) => Theme.TextHeight(Text, Font, width) + Theme.S(6);
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        Theme.HighQuality(g);
-        g.Clear(BackColor);
-        // Metni kelimelere bolup ortalanmis satirlara dizer; vurgulu kelimeler gecisli boyanir.
-        var words = Text.Split(' ');
-        var hiStart = Text.IndexOf(Highlight, StringComparison.Ordinal);
-        var lines = new List<List<(string Word, bool Hi)>> { new() };
-        var spaceW = TextRenderer.MeasureText(g, " ", Font, Size.Empty, TextFormatFlags.NoPadding).Width;
-        var pos = 0;
-        var lineW = 0;
-        foreach (var word in words)
-        {
-            var hi = hiStart >= 0 && pos >= hiStart && pos < hiStart + Highlight.Length;
-            var ww = TextRenderer.MeasureText(g, word, Font, Size.Empty, TextFormatFlags.NoPadding).Width;
-            if (lineW > 0 && lineW + spaceW + ww > Width) { lines.Add(new()); lineW = 0; }
-            lines[^1].Add((word, hi));
-            lineW += (lineW > 0 ? spaceW : 0) + ww;
-            pos += word.Length + 1;
-        }
-        var lineH = Font.Height;
-        var y = 0;
-        foreach (var line in lines)
-        {
-            var widths = line.Select(t => TextRenderer.MeasureText(g, t.Word, Font, Size.Empty, TextFormatFlags.NoPadding).Width).ToList();
-            var total = widths.Sum() + spaceW * (line.Count - 1);
-            var x = (Width - total) / 2;
-            for (var i = 0; i < line.Count; i++)
-            {
-                var rect = new Rectangle(x, y, widths[i] + 2, lineH);
-                if (line[i].Hi)
-                {
-                    using var path = new System.Drawing.Drawing2D.GraphicsPath();
-                    path.AddString(line[i].Word, Font.FontFamily, (int)Font.Style, g.DpiY * Font.SizeInPoints / 72f, new Point(x, y), StringFormat.GenericTypographic);
-                    using var brush = Theme.AccentBrush(new RectangleF(x, y, widths[i], lineH));
-                    g.FillPath(brush, path);
-                }
-                else
-                {
-                    TextRenderer.DrawText(g, line[i].Word, Font, rect, Theme.Text, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-                }
-                x += widths[i] + spaceW;
-            }
-            y += lineH;
-        }
-    }
 }

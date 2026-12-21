@@ -27,20 +27,28 @@ internal class RoundedPanel : Panel
         Padding = new Padding(Theme.S(18));
     }
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    /// <summary>Kartin ic rengi.</summary>
+    [Category("Görünüm")]
     public Color Fill { get; set; }
+    private bool ShouldSerializeFill() => Fill != Theme.Surface;
+    private void ResetFill() => Fill = Theme.Surface;
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    /// <summary>Kenarlik rengi (GradientBorder kapaliyken).</summary>
+    [Category("Görünüm")]
     public Color BorderColor { get; set; } = Theme.Border;
+    private bool ShouldSerializeBorderColor() => BorderColor != Theme.Border;
+    private void ResetBorderColor() => BorderColor = Theme.Border;
 
     /// <summary>Doluysa kartin ustune bu renkte ince bir serit cizilir.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color? TopAccent { get; set; }
 
     /// <summary>true ise kenarlik mor-turkuaz gecisli cizilir (ortak cevap karti).</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [Category("Görünüm"), DefaultValue(false)]
     public bool GradientBorder { get; set; }
 
+    /// <summary>Kose yuvarlakligi (piksel, %100 ekran olceginde).</summary>
+    [Category("Görünüm"), DefaultValue(14)]
     public int Radius { get; set; } = 14;
 
     protected override void OnPaint(PaintEventArgs e)
@@ -83,18 +91,38 @@ internal sealed class PillButton : PaintedControl
 {
     private bool _hover;
     private bool _busy;
+    private ButtonKind _kind;
+
+    /// <summary>Tasarimci (Visual Studio) bu constructor'i kullanir; metin ve tur Ozellikler penceresinden verilir.</summary>
+    public PillButton() : this("", ButtonKind.Secondary) { }
 
     public PillButton(string text, ButtonKind kind = ButtonKind.Secondary, float fontSize = 9.5f)
     {
+        _kind = kind;
         Text = text;
-        Kind = kind;
         Font = kind == ButtonKind.Primary ? Theme.Semi(fontSize + 1) : Theme.Font(fontSize);
         Cursor = Cursors.Hand;
         SetStyle(ControlStyles.Selectable, true);
+        AutoSize = true;
         FitToText();
     }
 
-    public ButtonKind Kind { get; set; }
+    /// <summary>Primary: gecisli dolgu, Secondary: kutulu, Ghost: yalnizca kenarlik.</summary>
+    [Category("Görünüm"), DefaultValue(ButtonKind.Secondary)]
+    public ButtonKind Kind
+    {
+        get => _kind;
+        set { _kind = value; FitToText(); Invalidate(); }
+    }
+
+    /// <summary>Acikken boyut metne gore kendiliginden ayarlanir (Label'daki AutoSize gibi).</summary>
+    [Browsable(true), EditorBrowsable(EditorBrowsableState.Always), DefaultValue(true),
+     DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public override bool AutoSize
+    {
+        get => base.AutoSize;
+        set => base.AutoSize = value;
+    }
 
     /// <summary>Basili (secili) durum: ornegin "Begendim" isaretlendikten sonra.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -107,14 +135,35 @@ internal sealed class PillButton : PaintedControl
         set { _busy = value; Invalidate(); }
     }
 
-    public void FitToText()
+    public override Size GetPreferredSize(Size proposedSize)
     {
-        var size = TextRenderer.MeasureText(Text, Font);
+        var size = TextRenderer.MeasureText(Text.Length > 0 ? Text : " ", Font);
         var padX = Kind == ButtonKind.Primary ? Theme.S(26) : Theme.S(14);
-        Size = new Size(size.Width + padX * 2, size.Height + (Kind == ButtonKind.Primary ? Theme.S(18) : Theme.S(10)));
+        return new Size(size.Width + padX * 2, size.Height + (Kind == ButtonKind.Primary ? Theme.S(18) : Theme.S(10)));
     }
 
-    protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
+    public void FitToText()
+    {
+        if (AutoSize) Size = GetPreferredSize(Size.Empty);
+    }
+
+    /// <summary>
+    /// AutoSize acikken boyut her zaman metne gore hesaplanan boyuttur: tasarimcida elle buyutulemez,
+    /// ekran olceklenirken (%125 vb.) iki kez buyumez.
+    /// </summary>
+    protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+    {
+        if (AutoSize)
+        {
+            var preferred = GetPreferredSize(Size.Empty);
+            width = preferred.Width;
+            height = preferred.Height;
+        }
+        base.SetBoundsCore(x, y, width, height, specified);
+    }
+
+    protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); FitToText(); Invalidate(); }
+    protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); FitToText(); }
     protected override void OnEnabledChanged(EventArgs e) { base.OnEnabledChanged(e); Invalidate(); }
     protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
@@ -213,6 +262,11 @@ internal sealed class ClickableAccessible : Control.ControlAccessibleObject
 /// <summary>Renkli, yuvarlak koseli kare icinde sistem harfi.</summary>
 internal sealed class Avatar : PaintedControl
 {
+    private string _letter = "?";
+    private Color _color = Theme.Accent1;
+
+    public Avatar() : this("?", Theme.Accent1, Theme.S(44)) { }
+
     public Avatar(string name, Color color, int size)
     {
         Letter = Theme.Initial(name);
@@ -220,8 +274,19 @@ internal sealed class Avatar : PaintedControl
         Size = new Size(size, size);
     }
 
-    public string Letter { get; }
-    public Color Color { get; }
+    [Category("Görünüm"), DefaultValue("?")]
+    public string Letter
+    {
+        get => _letter;
+        set { _letter = value; Invalidate(); }
+    }
+
+    [Category("Görünüm")]
+    public Color Color
+    {
+        get => _color;
+        set { _color = value; Invalidate(); }
+    }
 
     public static void Draw(Graphics g, Rectangle r, string letter, Color color)
     {
@@ -278,6 +343,10 @@ internal sealed class StatusBadge : PaintedControl
 /// <summary>Bolum basligi: numarali gecisli rozet + baslik.</summary>
 internal sealed class SectionTitle : PaintedControl
 {
+    private string _number = "1";
+
+    public SectionTitle() : this("1", "Bölüm") { }
+
     public SectionTitle(string number, string title)
     {
         Number = number;
@@ -286,7 +355,15 @@ internal sealed class SectionTitle : PaintedControl
         Height = Theme.S(40);
     }
 
-    public string Number { get; }
+    /// <summary>Basligin solundaki rozetteki numara.</summary>
+    [Category("Görünüm"), DefaultValue("1")]
+    public string Number
+    {
+        get => _number;
+        set { _number = value; Invalidate(); }
+    }
+
+    protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -425,6 +502,8 @@ internal sealed class Gauge : PaintedControl
 /// <summary>Buyuk sayi + aciklama kutucugu (ortak nokta sayisi vb.).</summary>
 internal sealed class KpiTile : PaintedControl
 {
+    public KpiTile() : this("—", "Açıklama", Theme.Accent2) { }
+
     public KpiTile(string value, string label, Color accent)
     {
         Value = value;
@@ -433,8 +512,13 @@ internal sealed class KpiTile : PaintedControl
         Size = new Size(Theme.S(150), Theme.S(84));
     }
 
+    [Category("Görünüm")]
     public string Value { get; set; }
+
+    [Category("Görünüm")]
     public string Label { get; set; }
+
+    [Category("Görünüm")]
     public Color Accent { get; set; }
 
     protected override void OnPaint(PaintEventArgs e)

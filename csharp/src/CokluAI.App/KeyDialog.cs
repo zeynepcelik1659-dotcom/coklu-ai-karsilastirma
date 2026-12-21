@@ -10,119 +10,25 @@ namespace CokluAI.App;
 /// Ucretsiz sistemde: anahtar alma sayfasini acar ve anahtari kaydedip test eder.
 /// Odeme yalnizca servisin kendi sitesinde yapilir; bu uygulama kart bilgisi almaz.
 /// </summary>
-internal sealed class KeyDialog : Form
+internal sealed partial class KeyDialog : Form
 {
     private readonly ProviderConfig _provider;
     private readonly EnvFile _env;
     private readonly Func<ProviderConfig, Task<HealthResult>> _test;
     private readonly Dictionary<string, TextBox> _fields = new();
-    private readonly Label _result;
-    private readonly PillButton _saveButton;
+    /// <summary>Bu sistem icin kullanilan anahtar alanlari (etiket + kutu), yukaridan asagiya.</summary>
+    private readonly List<(Label Label, RoundedPanel Host)> _slots = new();
+    private bool _hasLinks;
 
     public KeyDialog(ProviderConfig provider, EnvFile env, Func<ProviderConfig, Task<HealthResult>> test)
     {
+        InitializeComponent();
+        Theme.ScaleDesignerLayout(this);
         _provider = provider;
         _env = env;
         _test = test;
-
-        Text = provider.Paid ? $"{provider.Name} — Satın alma ve API anahtarı" : $"{provider.Name} — API anahtarı";
-        BackColor = Theme.Bg;
-        ForeColor = Theme.Text;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = MinimizeBox = false;
-        StartPosition = FormStartPosition.CenterParent;
-        ShowInTaskbar = false;
-        AutoScaleMode = AutoScaleMode.None;
-        Font = Theme.Font(10);
-
-        var p = Theme.S(24);
-        var width = Theme.S(560);
-        var y = p;
-
-        var color = Theme.Hex(provider.Color);
-        var avatar = new Avatar(provider.Name, color, Theme.S(44)) { Location = new Point(p, y) };
-        Controls.Add(avatar);
-        Controls.Add(new Label
-        {
-            Text = provider.Paid ? $"{provider.Name} ücretli bir servistir" : $"{provider.Name} için API anahtarı gerekiyor",
-            Font = Theme.Semi(13), ForeColor = Theme.Text, AutoSize = false, UseMnemonic = false,
-            Bounds = new Rectangle(avatar.Right + Theme.S(14), y, width - avatar.Right - Theme.S(14) - p, Theme.S(26)),
-        });
-        Controls.Add(new Label
-        {
-            Text = provider.Company + " · " + provider.Model, Font = Theme.Font(9), ForeColor = Theme.Muted, AutoSize = false,
-            Bounds = new Rectangle(avatar.Right + Theme.S(14), y + Theme.S(26), width - avatar.Right - Theme.S(14) - p, Theme.S(20)),
-        });
-        y = avatar.Bottom + Theme.S(18);
-
-        var steps = provider.Paid
-            ? $"Cevap alabilmek için:\n1.  Satın alma sayfasından kredi yükleyin. {provider.PriceNote}\n" +
-              "2.  Anahtar sayfasından bir API anahtarı oluşturun.\n3.  Anahtarı aşağıya yapıştırıp \"Kaydet ve test et\" düğmesine basın."
-            : "Bu servis ücretsizdir; yalnızca bir API anahtarı gerekir. Anahtar sayfasından anahtarınızı alıp aşağıya yapıştırın.";
-        y = AddText(steps, Theme.Font(10), Theme.Text, p, y, width - 2 * p) + Theme.S(14);
-
-        var linkRow = new FlowLayoutPanel { Location = new Point(p, y), Size = new Size(width - 2 * p, Theme.S(44)), BackColor = Theme.Bg, WrapContents = false };
-        if (provider.Paid && provider.PurchaseUrl is { Length: > 0 } purchase)
-        {
-            var buy = new PillButton("Satın alma sayfasını aç", ButtonKind.Primary, 9.5f) { Margin = new Padding(0, 0, Theme.S(10), 0) };
-            buy.Click += (_, _) => OpenUrl(purchase);
-            linkRow.Controls.Add(buy);
-        }
-        if (provider.KeysUrl is { Length: > 0 } keys)
-        {
-            var keyPage = new PillButton("Anahtar sayfasını aç", ButtonKind.Secondary) { Margin = new Padding(0, Theme.S(4), 0, 0) };
-            keyPage.Click += (_, _) => OpenUrl(keys);
-            linkRow.Controls.Add(keyPage);
-        }
-        if (linkRow.Controls.Count > 0)
-        {
-            Controls.Add(linkRow);
-            y += Theme.S(54);
-        }
-
-        foreach (var name in provider.RequiredEnv())
-        {
-            var secret = name.Contains("KEY") || name.Contains("TOKEN");
-            var existing = env.Get(name).Length > 0;
-            Controls.Add(new Label
-            {
-                Text = FriendlyName(name), Font = Theme.Semi(9.5f), ForeColor = Theme.Muted, AutoSize = false,
-                Bounds = new Rectangle(p, y, width - 2 * p, Theme.S(22)),
-            });
-            y += Theme.S(24);
-            var host = new RoundedPanel { Fill = Theme.Surface2, BackColor = Theme.Bg, Radius = 10, Bounds = new Rectangle(p, y, width - 2 * p, Theme.S(42)) };
-            var box = new TextBox
-            {
-                BorderStyle = BorderStyle.None, BackColor = Theme.Surface2, ForeColor = Theme.Text, Font = Theme.Font(10.5f),
-                UseSystemPasswordChar = secret,
-                PlaceholderText = existing ? "(kayıtlı — değiştirmek için yeni değeri yazın)" : "Buraya yapıştırın",
-                Bounds = new Rectangle(Theme.S(12), Theme.S(11), width - 2 * p - Theme.S(24), Theme.S(22)),
-            };
-            host.Controls.Add(box);
-            Controls.Add(host);
-            _fields[name] = box;
-            y += Theme.S(52);
-        }
-
-        y = AddText("Güvenlik: Ödeme yalnızca servisin kendi sitesinde yapılır; bu uygulama kart bilgisi almaz. " +
-                    "Anahtar yalnızca bu bilgisayardaki .env dosyasına yazılır, ekranda ve log dosyasında görünmez.",
-                    Theme.Font(8.5f), Theme.Muted, p, y, width - 2 * p) + Theme.S(12);
-
-        _result = new Label { Font = Theme.Font(9.5f), AutoSize = false, UseMnemonic = false, Bounds = new Rectangle(p, y, width - 2 * p, Theme.S(40)) };
-        Controls.Add(_result);
-        y += Theme.S(46);
-
-        var close = new PillButton("Kapat", ButtonKind.Ghost) { BackColor = Theme.Bg };
-        close.Location = new Point(width - p - close.Width, y);
-        close.Click += (_, _) => Close();
-        _saveButton = new PillButton("Kaydet ve test et", ButtonKind.Secondary) { BackColor = Theme.Bg };
-        _saveButton.Location = new Point(close.Left - _saveButton.Width - Theme.S(10), y);
-        _saveButton.Click += async (_, _) => await SaveAndTestAsync();
-        Controls.Add(close);
-        Controls.Add(_saveButton);
-        y += close.Height + p;
-
-        ClientSize = new Size(width, y);
+        ApplyProvider();
+        LayoutDialog();
         Icon = Theme.CreateAppIcon();
         Theme.DarkTitleBar(this);
     }
@@ -130,12 +36,124 @@ internal sealed class KeyDialog : Form
     /// <summary>Anahtar kaydedildi ve baglanti testi basarili oldu mu?</summary>
     public bool Connected { get; private set; }
 
-    private int AddText(string text, Font font, Color color, int x, int y, int width)
+    /// <summary>Tasarimcidaki iskeleti secilen yapay zekaya gore doldurur (yazilar, dugmeler, anahtar alanlari).</summary>
+    private void ApplyProvider()
     {
-        var h = Theme.TextHeight(text, font, width);
-        Controls.Add(new Label { Text = text, Font = font, ForeColor = color, AutoSize = false, UseMnemonic = false, Bounds = new Rectangle(x, y, width, h) });
-        return y + h;
+        var p = _provider;
+        Text = p.Paid ? $"{p.Name} — Satın alma ve API anahtarı" : $"{p.Name} — API anahtarı";
+        avatar.Letter = Theme.Initial(p.Name);
+        avatar.Color = Theme.Hex(p.Color);
+        lblTitle.Text = p.Paid ? $"{p.Name} ücretli bir servistir" : $"{p.Name} için API anahtarı gerekiyor";
+        lblSubtitle.Text = p.Company + " · " + p.Model;
+        lblSteps.Text = p.Paid
+            ? $"Cevap alabilmek için:\n1.  Satın alma sayfasından kredi yükleyin. {p.PriceNote}\n" +
+              "2.  Anahtar sayfasından bir API anahtarı oluşturun.\n3.  Anahtarı aşağıya yapıştırıp \"Kaydet ve test et\" düğmesine basın."
+            : "Bu servis ücretsizdir; yalnızca bir API anahtarı gerekir. Anahtar sayfasından anahtarınızı alıp aşağıya yapıştırın.";
+        // Not: pencere henuz gosterilmedigi icin kontrollerin Visible ozelligi burada hep false okunur;
+        // bu yuzden hangi parcalarin kullanildigi ayri degiskenlerde tutulur.
+        var buy = p.Paid && !string.IsNullOrEmpty(p.PurchaseUrl);
+        var keys = !string.IsNullOrEmpty(p.KeysUrl);
+        btnBuy.Visible = buy;
+        btnKeyPage.Visible = keys;
+        _hasLinks = buy || keys;
+        flpLinks.Visible = _hasLinks;
+
+        // Her gerekli .env degiskeni icin bir alan: tasarimcida iki alan var, gerekirse kodla yenisi eklenir.
+        var names = p.RequiredEnv();
+        var all = new List<(Label, RoundedPanel)> { (lblField1, pnlField1), (lblField2, pnlField2) };
+        while (all.Count < names.Count) all.Add(AddFieldSlot());
+        for (var i = 0; i < all.Count; i++)
+        {
+            var (label, host) = all[i];
+            var used = i < names.Count;
+            label.Visible = host.Visible = used;
+            if (!used) continue;
+            _slots.Add((label, host));
+            var name = names[i];
+            var box = (TextBox)host.Controls[0];
+            label.Text = FriendlyName(name);
+            box.UseSystemPasswordChar = name.Contains("KEY") || name.Contains("TOKEN");
+            box.PlaceholderText = _env.Get(name).Length > 0 ? "(kayıtlı — değiştirmek için yeni değeri yazın)" : "Buraya yapıştırın";
+            _fields[name] = box;
+        }
     }
+
+    /// <summary>Ikiden fazla anahtar isteyen bir sistem icin ilk alanin kopyasini olusturur.</summary>
+    private (Label, RoundedPanel) AddFieldSlot()
+    {
+        var label = new Label { Font = lblField1.Font, ForeColor = lblField1.ForeColor, AutoSize = false, UseMnemonic = false };
+        var host = new RoundedPanel { Fill = pnlField1.Fill, BackColor = pnlField1.BackColor, Radius = pnlField1.Radius };
+        host.Controls.Add(new TextBox { BorderStyle = BorderStyle.None, BackColor = txtField1.BackColor, ForeColor = txtField1.ForeColor, Font = txtField1.Font });
+        Controls.Add(label);
+        Controls.Add(host);
+        return (label, host);
+    }
+
+    /// <summary>Gorunen kontrolleri yukaridan asagiya dizer ve pencere yuksekligini icerige gore ayarlar.</summary>
+    private void LayoutDialog()
+    {
+        var p = Theme.S(24);
+        var width = Theme.S(560);
+        var inner = width - 2 * p;
+        var y = p;
+
+        avatar.SetBounds(p, y, Theme.S(44), Theme.S(44));
+        var textX = avatar.Right + Theme.S(14);
+        lblTitle.SetBounds(textX, y, width - textX - p, Theme.S(26));
+        lblSubtitle.SetBounds(textX, y + Theme.S(26), width - textX - p, Theme.S(20));
+        y = avatar.Bottom + Theme.S(18);
+
+        var stepsH = Theme.TextHeight(lblSteps.Text, lblSteps.Font, inner);
+        lblSteps.SetBounds(p, y, inner, stepsH);
+        y += stepsH + Theme.S(14);
+
+        if (_hasLinks)
+        {
+            flpLinks.SetBounds(p, y, inner, Theme.S(44));
+            y += Theme.S(54);
+        }
+
+        foreach (var (label, host) in _slots)
+        {
+            label.SetBounds(p, y, inner, Theme.S(22));
+            y += Theme.S(24);
+            host.SetBounds(p, y, inner, Theme.S(42));
+            host.Controls[0].SetBounds(Theme.S(12), Theme.S(11), inner - Theme.S(24), Theme.S(22));
+            y += Theme.S(52);
+        }
+
+        var securityH = Theme.TextHeight(lblSecurity.Text, lblSecurity.Font, inner);
+        lblSecurity.SetBounds(p, y, inner, securityH);
+        y += securityH + Theme.S(12);
+
+        lblResult.SetBounds(p, y, inner, Theme.S(40));
+        y += Theme.S(46);
+
+        PlaceButtons(y);
+        ClientSize = new Size(width, y + btnClose.Height + p);
+    }
+
+    /// <summary>Kapat sag alta, "Kaydet ve test et" onun soluna (metin degisince yeniden cagrilir).</summary>
+    private void PlaceButtons(int y)
+    {
+        var p = Theme.S(24);
+        btnClose.Location = new Point(Theme.S(560) - p - btnClose.Width, y);
+        btnSave.Location = new Point(btnClose.Left - btnSave.Width - Theme.S(10), y);
+    }
+
+    private void btnBuy_Click(object? sender, EventArgs e)
+    {
+        if (_provider.PurchaseUrl is { Length: > 0 } url) OpenUrl(url);
+    }
+
+    private void btnKeyPage_Click(object? sender, EventArgs e)
+    {
+        if (_provider.KeysUrl is { Length: > 0 } url) OpenUrl(url);
+    }
+
+    private async void btnSave_Click(object? sender, EventArgs e) => await SaveAndTestAsync();
+
+    private void btnClose_Click(object? sender, EventArgs e) => Close();
 
     private static string FriendlyName(string envName) => envName switch
     {
@@ -189,7 +207,7 @@ internal sealed class KeyDialog : Form
             return;
         }
 
-        _saveButton.Busy = true;
+        btnSave.Busy = true;
         ShowResult("Bağlantı test ediliyor…", Theme.Accent2);
         try
         {
@@ -198,17 +216,21 @@ internal sealed class KeyDialog : Form
             ShowResult(Connected
                 ? "Bağlantı başarılı. Bu yapay zekâ artık sorgulara katılabilir."
                 : $"Anahtar kaydedildi ancak bağlantı testi başarısız: {health.Text}", Connected ? Theme.Ok : Theme.Err);
-            if (Connected) _saveButton.Text = "Kaydedildi";
+            if (Connected)
+            {
+                btnSave.Text = "Kaydedildi";
+                PlaceButtons(btnClose.Top); // dugme yeni metne gore boyutlandi
+            }
         }
         finally
         {
-            _saveButton.Busy = false;
+            btnSave.Busy = false;
         }
     }
 
     private void ShowResult(string text, Color color)
     {
-        _result.Text = text;
-        _result.ForeColor = color;
+        lblResult.Text = text;
+        lblResult.ForeColor = color;
     }
 }

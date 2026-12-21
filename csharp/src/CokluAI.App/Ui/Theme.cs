@@ -107,6 +107,30 @@ internal static class Theme
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
+    /// <summary>
+    /// Tasarimcida (InitializeComponent) yazilan konum, boyut ve bosluk degerleri %100 ekran olcegine gore yazilir.
+    /// Ekran olcegi farkliysa (or. %125) alt kontrollerin hepsini bir kerede buyutur. Yazi tipleri punto
+    /// cinsinden oldugu icin zaten dogru boyutta cizilir; bu yuzden yalnizca konum ve boyutlar olceklenir.
+    /// </summary>
+    public static void ScaleDesignerLayout(Control root)
+    {
+        if (Math.Abs(Scale - 1f) < 0.01f) return;
+        var factor = new SizeF(Scale, Scale);
+        foreach (Control child in root.Controls) child.Scale(factor);
+    }
+
+    /// <summary>Visual Studio tasarim gorunumunde, calisirken dolacak bos alanlari kesik cizgili kutuyla gosterir.</summary>
+    public static void PaintDesignPlaceholder(Graphics g, Rectangle bounds, string text)
+    {
+        HighQuality(g);
+        var r = new Rectangle(bounds.X + 1, bounds.Y + 1, bounds.Width - 3, bounds.Height - 3);
+        using (var path = Rounded(r, S(14)))
+        using (var pen = new Pen(Border, 1.5f) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash })
+            g.DrawPath(pen, path);
+        TextRenderer.DrawText(g, text, Font(10), r, Muted,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+    }
+
     /// <summary>Kaydirma cubuklarini koyu temaya uydurur (Windows 10/11).</summary>
     public static void DarkScrollbars(Control control)
     {
