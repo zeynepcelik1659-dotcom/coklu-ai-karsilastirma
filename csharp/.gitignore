@@ -1,0 +1,15 @@
+# Derleme ciktilari
+bin/
+obj/
+publish/
+TestResults/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Gizli bilgiler ve calisirken olusan veriler
+.env
+data/
+logs/

@@ -1,0 +1,116 @@
+{
+  "_aciklama": "Uygulamadaki yapay zekâ sistemleri. Yeni bir sistem eklemek için listeye yeni bir kayıt eklemek yeterlidir. Anahtarlar burada DEĞİL, .env dosyasında durur. base_url içindeki {İSİM} ifadeleri .env dosyasındaki değerle doldurulur. Ücretli sistemlerde purchase_url (kredi yükleme) ve keys_url (anahtar oluşturma) sayfaları uygulama içinden açılır.",
+  "providers": [
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "company": "Google",
+      "model": "gemini-flash-lite-latest",
+      "fallback_model": "gemini-flash-latest",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "api_key_env": "GEMINI_API_KEY",
+      "color": "#4f8cff",
+      "timeout": 60
+    },
+    {
+      "id": "gpt-oss",
+      "name": "OpenAI gpt-oss",
+      "company": "OpenAI (Groq üzerinden)",
+      "model": "openai/gpt-oss-120b",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY",
+      "color": "#10b981",
+      "supports_json": true,
+      "timeout": 60
+    },
+    {
+      "id": "qwen",
+      "name": "Alibaba Qwen",
+      "company": "Alibaba (Groq üzerinden)",
+      "model": "qwen/qwen3.8-27b",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY",
+      "color": "#8b5cf6",
+      "timeout": 60
+    },
+    {
+      "id": "llama",
+      "name": "Meta Llama",
+      "company": "Meta (Cloudflare üzerinden)",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+      "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=llama-3.3&per_page=20",
+      "api_key_env": "CLOUDFLARE_API_TOKEN",
+      "color": "#0ea5e9",
+      "timeout": 60
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "company": "Mistral AI (Cloudflare üzerinden)",
+      "model": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+      "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=mistral-small&per_page=20",
+      "api_key_env": "CLOUDFLARE_API_TOKEN",
+      "color": "#f97316",
+      "timeout": 60
+    },
+    {
+      "id": "ollama",
+      "name": "Yerel Model (Ollama)",
+      "company": "Bilgisayarınızda çalışır",
+      "model": "llama3.2:3b",
+      "base_url": "http://localhost:11434/v1",
+      "api_key_env": null,
+      "color": "#94a3b8",
+      "supports_json": true,
+      "timeout": 180
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "company": "OpenAI",
+      "model": "gpt-5.4-nano",
+      "fallback_model": "gpt-5-nano",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY",
+      "color": "#22c55e",
+      "supports_json": true,
+      "paid": true,
+      "purchase_url": "https://platform.openai.com/account/billing",
+      "keys_url": "https://platform.openai.com/api-keys",
+      "price_note": "OpenAI'de en az 5 $ ön ödemeli kredi yüklemek gerekir.",
+      "timeout": 60
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "company": "Anthropic",
+      "model": "claude-haiku-5-5",
+      "type": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "color": "#e07a5f",
+      "paid": true,
+      "purchase_url": "https://platform.claude.com/spending/billing",
+      "keys_url": "https://platform.claude.com/keys/api-keys",
+      "price_note": "Claude Console'da (Billing sayfası) ön ödemeli kredi yüklemek gerekir.",
+      "timeout": 60
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "company": "DeepSeek",
+      "model": "deepseek-flash",
+      "base_url": "https://api.deepseek.com",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "color": "#6366f1",
+      "supports_json": true,
+      "paid": true,
+      "purchase_url": "https://platform.deepseek.com/top_up",
+      "keys_url": "https://platform.deepseek.com/api_keys",
+      "price_note": "DeepSeek'te ön ödemeli bakiye yüklemek gerekir (fiyatı düşüktür).",
+      "timeout": 90
+    }
+  ]
+}
