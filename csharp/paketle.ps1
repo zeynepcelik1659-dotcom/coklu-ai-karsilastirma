@@ -1,13 +1,14 @@
 # Hocaya / baska bir bilgisayara verilecek C# teslim paketini (zip) olusturur.
 #
 # Paketin icinde:
-#   Uygulama\   -> CokluAI.exe (kurulum gerektirmez, .NET de gerekmez), providers.json, .env.example
+#   Uygulama\   -> CokluAI.exe (kurulum gerektirmez, .NET de gerekmez), providers.json ve
+#                  .env.example (anahtarsiz pakette) ya da .env (anahtarli pakette)
 #   KaynakKod\  -> Visual Studio cozumu (CokluAI.sln), kaynak kodlar ve testler
-#   KURULUM.txt -> baska bilgisayarda calistirma adimlari
+#   KURULUM.txt -> baska bilgisayarda calistirma adimlari; pakete gore KURULUM_ANAHTARLI.txt
+#                  veya KURULUM_ANAHTARSIZ.txt dosyasindan kopyalanir
 #
 # Pakete GIRMEYENLER: bin, obj, publish, data, logs ve - aksi istenmedikce - .env (API anahtarlari).
-# Paketi alan kisinin isine yaramayan paketle.bat, paketle.ps1 ve .gitignore da girmez;
-# KURULUM.txt yalnizca en uste konur.
+# Paketi alan kisinin isine yaramayan paketle.bat, paketle.ps1 ve .gitignore da girmez.
 #
 # Kullanim:
 #   paketle.bat                 anahtarsiz paket (GitHub'a da konabilir)
@@ -48,11 +49,12 @@ $top = Join-Path $stage 'CokluAI'
 New-Item -ItemType Directory -Force "$top\Uygulama", "$top\KaynakKod" | Out-Null
 
 # Uygulama: exe ve yanindaki ayar dosyalari
-Copy-Item "$publish\CokluAI.exe", "$publish\providers.json", "$publish\.env.example" "$top\Uygulama"
+Copy-Item "$publish\CokluAI.exe", "$publish\providers.json" "$top\Uygulama"
+if (-not $Anahtarlarla) { Copy-Item "$publish\.env.example" "$top\Uygulama" }
 
 # Kaynak kod: derleme ciktilari ve gizli dosyalar haric
 $skipDirs = @('bin', 'obj', 'publish', '.vs', 'data', 'logs', 'TestResults')
-$skipFiles = @('.env', '.gitignore', 'paketle.bat', 'paketle.ps1', 'KURULUM.txt')
+$skipFiles = @('.env', '.gitignore', 'paketle.bat', 'paketle.ps1', 'KURULUM_ANAHTARLI.txt', 'KURULUM_ANAHTARSIZ.txt')
 Get-ChildItem $csharp -Recurse -File -Force | ForEach-Object {
     $rel = $_.FullName.Substring($csharp.Length + 1)
     $parts = $rel -split '\\'
@@ -63,8 +65,9 @@ Get-ChildItem $csharp -Recurse -File -Force | ForEach-Object {
     Copy-Item $_.FullName $dest
 }
 
-# Kurulum talimati (README'nin kisa hali) en uste
-Copy-Item "$csharp\KURULUM.txt" "$top\KURULUM.txt"
+# Kurulum talimati en uste: her pakete yalnizca kendi talimati konur
+$kurulum = if ($Anahtarlarla) { 'KURULUM_ANAHTARLI.txt' } else { 'KURULUM_ANAHTARSIZ.txt' }
+Copy-Item "$csharp\$kurulum" "$top\KURULUM.txt"
 $doc = Join-Path (Split-Path $csharp -Parent) "docs\Proje_Dokumantasyonu_CSharp.docx"
 if (Test-Path $doc) { Copy-Item $doc "$top\Proje_Dokumantasyonu.docx" }
 

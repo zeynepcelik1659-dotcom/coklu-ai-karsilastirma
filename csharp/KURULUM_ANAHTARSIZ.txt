@@ -27,17 +27,26 @@ başka bir bilgisayarda da eksiksiz çalışır; olası sorunların çözümü
 Bölüm 6'dadır.
 
 
-ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
-----------------------------------
-- ANAHTARLI paket (zip adı "_ANAHTARLI" ile biter; Uygulama ve KaynakKod
-  klasörlerinde ".env" dosyası vardır): API anahtarları hazırdır. Anahtar
-  için hiçbir şey yapmanız gerekmez; iki yol da doğrudan çalışır.
-  Not: Anahtarlar öğrenciye aittir ve değerlendirmeden sonra iptal
-  edilecektir. Anahtarlar bir gün çalışmazsa Bölüm 5'teki gibi kendi
-  ücretsiz anahtarlarınızı ekleyebilirsiniz.
-- ANAHTARSIZ paket: Güvenlik nedeniyle API anahtarları programla birlikte
-  gelmez. Program açılır, ancak cevap alabilmek için Bölüm 5'teki gibi
-  anahtar eklenmelidir.
+API ANAHTARI EKLENMELİDİR
+-------------------------
+Güvenlik nedeniyle API anahtarları programla birlikte GELMEZ. Program
+kurulumsuz açılır, ancak cevap alabilmek için en az bir ücretsiz anahtar
+eklenmelidir. Anahtarlar ücretsizdir, kredi kartı istenmez ve birkaç dakikada
+alınır.
+- En hızlısı Groq anahtarıdır: tek anahtar iki yapay zekâyı birden açar
+  (gpt-oss ve Qwen). Karşılaştırma ve ortak cevap için bu kadarı yeterlidir.
+- Beş ücretsiz sistemin hepsi için Groq, Gemini ve Cloudflare anahtarları
+  eklenir.
+
+
+EN KISA YOL
+-----------
+1) Klasörü bilgisayara kopyalayın (zip ise "Tümünü ayıkla").
+2) Uygulama\CokluAI.exe dosyasına çift tıklayın.
+3) "OpenAI gpt-oss" kartına tıklayın → "Anahtar sayfasını aç" → ücretsiz Groq
+   anahtarını oluşturup kopyalayın → kutuya yapıştırın → "Kaydet ve test et".
+4) Sorunuzu yazıp "Gönder"e basın.
+Ayrıntılı adımlar ve sorunların çözümü aşağıdadır.
 
 
 *************************************************************
@@ -49,14 +58,17 @@ ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
 - Windows 10 veya Windows 11, 64 bit. (Windows 7/8, macOS ve Linux
   desteklenmez. Kontrol: Ayarlar → Sistem → Hakkında → Sistem türü.)
 - İnternet bağlantısı (yapay zekâ servisleri internet üzerinden cevap verir).
+- En az bir ücretsiz API anahtarı (Bölüm 5).
 - Yol 1 için başka hiçbir şey gerekmez: .NET, Visual Studio, Python veya
   veritabanı kurmak GEREKMEZ (CokluAI.exe gereken her şeyi içinde taşır).
 - Yol 2 için Visual Studio 2022 (17.8 veya üzeri) ve ".NET masaüstü
   geliştirme" iş yükü gerekir (Bölüm 4).
 
 
-2. ZİP'İ AÇMA (iki yol için de)
-------------------------------
+2. DOSYALARI BİLGİSAYARA ALMA (iki yol için de)
+----------------------------------------------
+Klasör USB bellekle verildiyse: klasörü Masaüstü'ne kopyalamak yeterlidir,
+Bölüm 3'e geçin. Zip dosyası verildiyse:
 1) Zip e-posta, Google Drive gibi bir yerden indirildiyse: zip dosyasına
    sağ tıklayın → Özellikler → en alttaki "Engellemeyi kaldır" kutusunu
    işaretleyin → Tamam. (Kutu yoksa bu adımı atlayın.) Bu adım Windows'un
@@ -64,7 +76,7 @@ ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
 2) Zip dosyasına sağ tıklayıp "Tümünü ayıkla" deyin ve Masaüstü, Belgeler
    veya C:\CokluAI gibi bir klasöre çıkarın.
    - Programı zip'in içinden doğrudan çalıştırmayın.
-   - "Program Files" klasörü önerilmez (orada anahtar kaydedilemez).
+   - "Program Files" klasörü önerilmez (orada yazma izni yoktur).
 
 
 3. YOL 1 — HAZIR EXE İLE ÇALIŞTIRMA
@@ -75,12 +87,15 @@ ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
    uyarı normaldir.
 2) Program açılırken bütün yapay zekâ sistemlerinin bağlantısını kendiliğinden
    dener. "Yapay zekâ sistemleri" bölümünde: yeşil = hazır, sarı = uyarı,
-   kırmızı = hata, gri = anahtar yok. "Bağlantıları test et" düğmesi testi
-   tekrarlar. Bir sisteme tıklayarak onu sorguya ekleyip çıkarabilirsiniz.
-3) Sorunuzu yazıp "Gönder"e basın (Ctrl+Enter da olur) veya hazır örnek
+   kırmızı = hata, gri = anahtar yok. İlk açılışta sistemlerin gri olması
+   normaldir, çünkü henüz anahtar eklenmemiştir.
+3) Gri bir sisteme tıklayıp anahtarını ekleyin (Bölüm 5). Anahtarı eklenen
+   sistemin noktası yeşile döner. Anahtarı olan bir sisteme tıklamak onu
+   sorguya ekler veya sorgudan çıkarır.
+4) Sorunuzu yazıp "Gönder"e basın (Ctrl+Enter da olur) veya hazır örnek
    sorulardan birine tıklayın. Cevaplar geldikçe ayrı kutularda görünür;
    hepsi gelince karşılaştırma bölümü ve ortak cevap oluşur.
-4) Geri bildirim: her cevap kutusunda Beğen / Beğenme / Hatalı / Eksik
+5) Geri bildirim: her cevap kutusunda Beğen / Beğenme / Hatalı / Eksik
    düğmeleri, ortak cevapta yıldızla puanlama ve yorum, en altta genel
    değerlendirme vardır. Üst menüdeki "Geçmiş" önceki sorguları,
    "Geri Bildirimler" istatistikleri gösterir.
@@ -106,11 +121,11 @@ ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
    Başlangıç projesi kendiliğinden CokluAI.App'tir. (Değilse Çözüm
    Gezgini'nde CokluAI.App'e sağ tıklayıp "Başlangıç Projesi Olarak Ayarla"
    deyin.)
-5) Anahtarlar: Anahtarlı pakette KaynakKod\.env dosyası hazırdır; F5 ile
-   doğrudan çalışır. Anahtarsız pakette anahtarı program içinden ekleyin
-   ya da .env dosyasını KaynakKod klasörüne (CokluAI.sln'nin yanına)
-   koyun. Visual Studio'dan çalıştırırken program .env dosyasını üst
-   klasörlerde de arar.
+5) Anahtarlar: Anahtarı exe'de eklediyseniz Uygulama klasöründe oluşan .env
+   dosyasını KaynakKod klasörüne (CokluAI.sln'nin yanına) kopyalayın;
+   Visual Studio'dan çalışan program anahtarları oradan okur. Exe'yi hiç
+   kullanmadıysanız anahtarı F5 ile açılan programın içinden de
+   ekleyebilirsiniz (Bölüm 5).
 6) Formları tasarım görünümünde görmek için Çözüm Gezgini'nde
    CokluAI.App altındaki şu dosyalardan birine çift tıklayın
    (kod açıksa Shift+F7, tasarımdan koda dönmek için F7):
@@ -130,8 +145,8 @@ ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
    Komut satırından: dotnet test
 
 
-5. API ANAHTARLARI (anahtarsız pakette veya anahtar çalışmazsa)
---------------------------------------------------------------
+5. API ANAHTARI EKLEME
+----------------------
 Anahtar iki yoldan biriyle eklenir:
 
 a) Program içinden (en kolayı):
@@ -198,9 +213,9 @@ A) PROGRAMI AÇARKEN
 
 B) YAPAY ZEKÂ SİSTEMLERİ VE ANAHTARLAR
 - Bütün sistemler gri, "Anahtar tanımlı değil":
-  Anahtarsız paket kullanılıyordur (Bölüm 5) ya da .env dosyası yanlış
-  yerdedir. .env, CokluAI.exe ile aynı klasörde olmalı ve adı tam olarak
-  ".env" olmalıdır (".env.txt" değil). Dosya uzantılarını görmek için:
+  Henüz anahtar eklenmemiştir (Bölüm 5). Anahtarı dosyadan eklediyseniz .env,
+  CokluAI.exe ile aynı klasörde olmalı ve adı tam olarak ".env" olmalıdır
+  (".env.txt" değil). Dosya uzantılarını görmek için:
   Dosya Gezgini → Görünüm → (Göster) → "Dosya adı uzantıları".
 - Kırmızı nokta, "Bağlantı yok" veya "Servise bağlanılamadı":
   İnternet bağlantısını kontrol edip "Bağlantıları test et"e basın.
@@ -211,9 +226,11 @@ B) YAPAY ZEKÂ SİSTEMLERİ VE ANAHTARLAR
   Servis belirlenen sürede (60 sn, yerel modelde 180 sn) cevap vermemiştir.
   Tekrar deneyin; diğer sistemlerin cevapları etkilenmez.
 - "Anahtar hatası" (API anahtarı geçersiz veya yetkisiz):
-  Anahtar yanlış, süresi dolmuş veya iptal edilmiştir. Sisteme tıklayıp
-  yeni anahtar girin; Bölüm 5'teki ücretsiz anahtarlar birkaç dakikada
-  alınabilir.
+  Anahtar eksik kopyalanmış, süresi dolmuş veya iptal edilmiştir. Hata
+  cevap kutusunda çıktıysa kutudaki "Anahtarı güncelle" düğmesine basıp
+  yeni anahtarı yapıştırın. Kutu yoksa programı kapatın, Uygulama
+  klasöründeki .env dosyasını Not Defteri ile açıp "=" işaretinden sonraki
+  anahtarı değiştirin ve programı yeniden açın.
 - "Kota doldu" (kullanım limiti doldu):
   Ücretsiz kotanın dakikalık/günlük sınırı dolmuştur. Biraz bekleyip
   tekrar deneyin; diğer sistemler çalışmaya devam eder.
@@ -226,8 +243,11 @@ B) YAPAY ZEKÂ SİSTEMLERİ VE ANAHTARLAR
 - Yerel Model (Ollama) kırmızı, "Ollama çalışmıyor veya kurulu değil":
   Normaldir; Ollama isteğe bağlıdır (Bölüm 5). Diğer sistemler etkilenmez.
 - "Karşılaştırma için en az 2 başarılı cevap gerekir":
-  Yalnızca bir sistem cevap vermiştir. Bağlantıyı kontrol edin veya daha
-  fazla sistemin anahtarını ekleyin.
+  Yalnızca bir sistem cevap vermiştir. Bir anahtar daha ekleyin; Groq
+  anahtarı tek başına iki sistemi açar.
+- "Bu sorguda kullanılacak yapay zekâ sistemi yok":
+  Hiçbir sistemin anahtarı yoktur ya da hepsi kapatılmıştır. Anahtar
+  ekleyin veya kapattığınız sistemlere tıklayıp yeniden açın.
 
 C) VISUAL STUDIO
 - Projeler "(yüklenmedi)" görünüyor veya "proje türü desteklenmiyor":
@@ -262,8 +282,9 @@ C) VISUAL STUDIO
   Visual Studio yeniden başlatılırsa form, çalışırken göründüğü oranlarla
   gösterilir. Yalnızca tasarım görünümünü etkiler.
 - F5 ile açılınca bütün sistemler "Anahtar tanımlı değil":
-  .env dosyası KaynakKod klasöründe (CokluAI.sln'nin yanında) olmalıdır
-  (Bölüm 4, adım 5).
+  Exe'de eklenen anahtar Visual Studio'dan çalışan programda görünmez.
+  Uygulama klasöründeki .env dosyasını KaynakKod klasörüne
+  (CokluAI.sln'nin yanına) kopyalayın.
 - Derlerken "dosya başka bir işlem tarafından kullanılıyor" (MSB3027):
   Program hâlâ açıktır; programı kapatıp yeniden derleyin.
 
