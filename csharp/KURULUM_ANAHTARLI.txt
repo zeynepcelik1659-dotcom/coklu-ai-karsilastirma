@@ -20,7 +20,8 @@ PROGRAM İKİ YOLDAN AÇILABİLİR
           tıklanır. Hiçbir program kurmak gerekmez.  → Bölüm 3
   YOL 2 — Visual Studio:  KaynakKod\CokluAI.sln açılır; kaynak kod ve
           formlar (tasarım görünümü) incelenebilir, F5 ile çalıştırılır.
-          Visual Studio 2022 gerekir.  → Bölüm 4
+          Visual Studio 2022 gerekir; ilk açılışta internetten paket
+          indirir.  → Bölüm 4
 
 İki yol da aynı programı açar. Bu dosyadaki adımlar izlendiğinde program
 başka bir bilgisayarda da eksiksiz çalışır; olası sorunların çözümü
@@ -112,10 +113,17 @@ Bölüm 3'e geçin. Zip dosyası verildiyse:
 2) KaynakKod\CokluAI.sln dosyasına çift tıklayın (veya Visual Studio'da
    Dosya → Aç → Proje/Çözüm). Bir güvenlik uyarısı çıkarsa dosya güvenilir
    bir kaynaktan geldiği için "Tamam" / "Aç" deyin.
-   İlk açılışta gerekli paketler (SQLite, xUnit) internetten kendiliğinden
-   indirilir; alt çubukta "Hazır" yazana kadar bekleyin.
+   İLK AÇILIŞTA İNDİRME OLUR, BU NORMALDİR: Visual Studio projenin
+   kullandığı paketleri (SQLite veritabanı ve xUnit test paketleri, toplam
+   yaklaşık 65 MB) internetten kendiliğinden indirir. Bu sırada "geri
+   yükleniyor" veya "indiriliyor" yazıları görünebilir.
+   - Bir şey yapmanız gerekmez; alt çubukta "Hazır" yazana kadar bekleyin
+     ve Visual Studio'yu kapatmayın. Süre internet hızına bağlıdır.
+   - Paketler Microsoft'un resmi paket sitesinden (nuget.org) gelir.
+   - İndirme bilgisayar başına bir kez yapılır; sonraki açılışlarda
+     tekrarlanmaz.
 3) Derle → Çözümü Derle (Ctrl+Shift+B). Çıktı penceresinde
-   "3 başarılı, 0 başarısız" görünmelidir.
+   "0 başarısız" görünmelidir (projeler "başarılı" veya "güncel" yazar).
 4) F5'e veya araç çubuğundaki yeşil "▶ CokluAI.App" düğmesine basın.
    Başlangıç projesi kendiliğinden CokluAI.App'tir. (Değilse Çözüm
    Gezgini'nde CokluAI.App'e sağ tıklayıp "Başlangıç Projesi Olarak Ayarla"
@@ -135,6 +143,11 @@ Bölüm 3'e geçin. Zip dosyası verildiyse:
    parçalar program çalışırken eklenir.
    Not: Özel kontroller (yuvarlak kartlar, düğmeler) derlenmiş projeden
    yüklenir; bu yüzden formu açmadan önce 3. adımdaki derlemeyi yapın.
+   TASARIM HEMEN GÖRÜNMEZ, BU NORMALDİR: Forma çift tıklayınca sekme bir
+   süre boş kalabilir veya "yükleniyor" yazabilir. Visual Studio bu sırada
+   tasarımcıyı başlatıp kontrolleri yükler. Sekmeyi kapatmadan bekleyin,
+   form kendiliğinden gelir. İlk form en uzun sürendir, sonrakiler daha
+   hızlı açılır.
 7) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (35 test; gerçek API
    çağrısı yapmaz, anahtar ve internet gerektirmez).
    Komut satırından: dotnet test
@@ -261,6 +274,9 @@ C) VISUAL STUDIO
 - "net8.0 artık desteklenmiyor" uyarısı (NETSDK1138):
   Yalnızca bir uyarıdır, derlemeyi ve çalışmayı engellemez (.NET 8'in
   destek süresiyle ilgilidir; ayrıntı Word dokümanı Bölüm 3).
+- Form açılıyor ama tasarım boş veya "yükleniyor" yazısında bekliyor:
+  Normaldir, biraz bekleyin (Bölüm 4, adım 6). Birkaç dakika geçtiği hâlde
+  gelmezse sekmeyi kapatın, Derle → Çözümü Derle yapıp formu yeniden açın.
 - Form açılınca tasarımcıda hata sayfası çıkıyor:
   Önce Derle → Çözümü Derle yapın, sonra form sekmesini kapatıp yeniden
   açın. Düzelmezse Derle → Çözümü Temizle, ardından Çözümü Yeniden Derle.
