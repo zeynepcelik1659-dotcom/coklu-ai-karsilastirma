@@ -95,9 +95,9 @@ Bölüm 3'e geçin. Zip dosyası verildiyse:
 3) Sorunuzu yazıp "Gönder"e basın (Ctrl+Enter da olur) veya hazır örnek
    sorulardan birine tıklayın. Cevaplar geldikçe ayrı kutularda görünür;
    hepsi gelince karşılaştırma bölümü ve ortak cevap oluşur.
-4) Geri bildirim: her cevap kutusunda Beğen / Beğenme / Hatalı / Eksik
-   düğmeleri, ortak cevapta yıldızla puanlama ve yorum, en altta genel
-   değerlendirme vardır. Üst menüdeki "Geçmiş" önceki sorguları,
+4) Geri bildirim: her cevap kutusunda Beğen ve Beğenme düğmeleri, ortak
+   cevapta yıldızla puanlama ve yorum, en altta genel değerlendirme
+   vardır. Üst menüdeki "Geçmiş" önceki sorguları,
    "Geri Bildirimler" istatistikleri gösterir.
 
 

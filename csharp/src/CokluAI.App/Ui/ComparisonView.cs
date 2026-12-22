@@ -154,7 +154,6 @@ internal sealed class ComparisonView : Panel
         Add(new KpiTile(c.OrtakNoktalar.Count.ToString(), "Ortak nokta", Theme.Ok));
         Add(new KpiTile(c.FarkliGorusler.Count.ToString(), "Farklı görüş", Theme.Accent2));
         Add(new KpiTile(c.Celiskiler.Count.ToString(), "Çelişki", Theme.Err));
-        Add(new KpiTile(c.EksikBilgiler.Count.ToString(), "Eksik bilgi", Theme.Warn));
 
         // 3) hemfikirlik tablosu
         if (c.OrtakNoktalar.Count > 0 && summary.UsedProviders.Count > 0)
@@ -167,7 +166,7 @@ internal sealed class ComparisonView : Panel
             Add(matrixPanel);
         }
 
-        // 4) farkli gorusler, celiskiler, eksik bilgiler
+        // 4) farkli gorusler ve celiskiler
         Add(ListPanel("Farklı görüşler", "Belirgin bir görüş farkı bulunmadı.", c.FarkliGorusler.Count == 0, box =>
         {
             foreach (var v in c.FarkliGorusler)
@@ -191,15 +190,6 @@ internal sealed class ComparisonView : Panel
                 Write(box, x.Aciklama + "\n", Theme.Font(9.5f), Theme.Muted);
                 if (x.Sistemler.Count > 0) Write(box, string.Join(", ", x.Sistemler) + "\n", Theme.Font(8.5f), Theme.Accent2);
                 Write(box, "\n", Theme.Font(5), Theme.Text);
-            }
-        }));
-        Add(ListPanel("Eksik bilgiler", "Belirgin bir eksik bulunmadı.", c.EksikBilgiler.Count == 0, box =>
-        {
-            foreach (var x in c.EksikBilgiler)
-            {
-                Write(box, "  ● ", Theme.Bold(9.5f), ColorOf(x.Sistem));
-                if (x.Sistem.Length > 0) Write(box, x.Sistem + ": ", Theme.Semi(9.5f), ColorOf(x.Sistem));
-                Write(box, x.Eksik + "\n", Theme.Font(9.5f), Theme.Muted);
             }
         }));
         Relayout();
@@ -266,24 +256,22 @@ internal sealed class ComparisonView : Panel
             return;
         }
 
-        // ust satir: halka + 2x2 sayi kutucugu
+        // ust satir: halka + yan yana sayi kutucuklari
         var gaugePanel = _blocks.First(b => b.Name == "gauge");
         var tiles = _blocks.OfType<KpiTile>().ToList();
         var gaugeW = Math.Min(Theme.S(320), Width / 2 - gap / 2);
-        var tileW = (Width - gaugeW - gap * 2) / 2;
+        var tileW = (Width - gaugeW - gap * tiles.Count) / tiles.Count;
         var gs = Theme.S(124);
         var desc = gaugePanel.Controls["desc"]!;
         var descH = Theme.TextHeight(desc.Text, desc.Font, gaugeW - 2 * p) + Theme.S(4);
-        var needed = Theme.S(14) + gs + Theme.S(34) + descH + Theme.S(14);
-        var tileH = Math.Max(Theme.S(96), (needed - gap + 1) / 2);
-        var rowH = tileH * 2 + gap;
+        var rowH = Theme.S(14) + gs + Theme.S(34) + descH + Theme.S(14);
         gaugePanel.SetBounds(0, y, gaugeW, rowH);
         var gauge = gaugePanel.Controls.OfType<Gauge>().First();
         gauge.SetBounds((gaugeW - gs) / 2, Theme.S(14), gs, gs);
         gaugePanel.Controls["title"]!.SetBounds(p, gauge.Bottom + Theme.S(6), gaugeW - 2 * p, Theme.S(24));
         desc.SetBounds(p, gauge.Bottom + Theme.S(32), gaugeW - 2 * p, descH);
         for (var i = 0; i < tiles.Count; i++)
-            tiles[i].SetBounds(gaugeW + gap + (i % 2) * (tileW + gap), y + (i / 2) * (tileH + gap), tileW, tileH);
+            tiles[i].SetBounds(gaugeW + gap + i * (tileW + gap), y, tileW, rowH);
         y += rowH + gap;
 
         // hemfikirlik tablosu

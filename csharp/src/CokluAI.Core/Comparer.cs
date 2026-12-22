@@ -29,7 +29,7 @@ public sealed class Comparer
         {answers}
 
         GÖREVLER:
-        1. Cevapları karşılaştır: ortak noktalar, farklı görüşler, çelişkili bilgiler, eksik bilgiler ve tutarlılık.
+        1. Cevapları karşılaştır: ortak noktalar, farklı görüşler, çelişkili bilgiler ve tutarlılık.
         2. Tek bir ortak cevap yaz. Kurallar:
            - Cevapların ortak noktalarını içersin ve önemli bilgiyi kaybetmesin.
            - Gereksiz tekrar içermesin.
@@ -45,7 +45,6 @@ public sealed class Comparer
           "ortak_noktalar": [{"madde": "...", "destekleyenler": ["Sistem adı"]}],
           "farkli_gorusler": [{"konu": "...", "gorusler": [{"sistem": "Sistem adı", "gorus": "..."}]}],
           "celiskiler": [{"konu": "...", "aciklama": "...", "sistemler": ["Sistem adı"]}],
-          "eksik_bilgiler": [{"sistem": "Sistem adı", "eksik": "..."}],
           "tutarlilik": {"puan": 0, "aciklama": "..."},
           "ortak_cevap": "..."
         }
@@ -140,10 +139,6 @@ public sealed class Comparer
             Celiskiler = Items("celiskiler")
                 .Where(x => Text(x["konu"]).Length > 0 || Text(x["aciklama"]).Length > 0)
                 .Select(x => new Conflict { Konu = Text(x["konu"]), Aciklama = Text(x["aciklama"]), Sistemler = Names(x["sistemler"], known) })
-                .ToList(),
-            EksikBilgiler = Items("eksik_bilgiler")
-                .Where(x => Text(x["eksik"]).Length > 0)
-                .Select(x => new MissingInfo { Sistem = OneName(x["sistem"], known), Eksik = Text(x["eksik"]) })
                 .ToList(),
             Tutarlilik = new Consistency { Puan = score, Aciklama = Text(consistency?["aciklama"]) },
             OrtakCevap = Text(data["ortak_cevap"]),

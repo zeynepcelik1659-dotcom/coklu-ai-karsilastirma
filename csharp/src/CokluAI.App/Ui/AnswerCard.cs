@@ -55,11 +55,7 @@ internal sealed class AnswerCard : RoundedPanel
     private readonly Label _message = Label(Theme.Font(9.5f), Theme.Err);
     private readonly Skeleton _skeleton;
     private readonly FlowLayoutPanel _buttons = new() { BackColor = Theme.Surface, WrapContents = true, AutoSize = false };
-    private readonly RoundedPanel _commentHost = new() { Fill = Theme.Surface2, BackColor = Theme.Surface, Padding = new Padding(Theme.S(10)), Radius = 10, Visible = false };
-    private readonly TextBox _comment = new() { BorderStyle = BorderStyle.None, BackColor = Theme.Surface2, ForeColor = Theme.Text, Font = Theme.Font(9.5f), MaxLength = 2000 };
-    private readonly PillButton _commentSave = new("Kaydet", ButtonKind.Secondary) { BackColor = Theme.Surface, Visible = false };
     private readonly Avatar _avatar;
-    private string? _flag;
 
     public AnswerCard(string providerId, string name, string model, Color color)
     {
@@ -74,9 +70,7 @@ internal sealed class AnswerCard : RoundedPanel
         _model.AutoEllipsis = true;
         _body.Visible = false;
         _message.Visible = false;
-        _commentHost.Controls.Add(_comment);
-        _commentSave.Click += (_, _) => SaveFlag();
-        Controls.AddRange(new Control[] { _avatar, _name, _model, _badge, _skeleton, _body, _message, _buttons, _commentHost, _commentSave });
+        Controls.AddRange(new Control[] { _avatar, _name, _model, _badge, _skeleton, _body, _message, _buttons });
         SetPending();
     }
 
@@ -167,7 +161,7 @@ internal sealed class AnswerCard : RoundedPanel
 
     private void AddFeedbackButtons(ProviderResult r)
     {
-        PillButton? like = null, dislike = null, wrong = null, missing = null;
+        PillButton? like = null, dislike = null;
         void Vote(int value, PillButton button)
         {
             var error = SendFeedback?.Invoke(new FeedbackInput { QueryId = QueryId, Target = "response", ResponseId = r.ResponseId, Vote = value });
@@ -178,44 +172,11 @@ internal sealed class AnswerCard : RoundedPanel
         }
         like = SmallButton("Beğen", () => Vote(1, like!));
         dislike = SmallButton("Beğenme", () => Vote(-1, dislike!));
-        wrong = SmallButton("Hatalı", () => OpenFlag("wrong", "Cevabın neresi hatalı? (isteğe bağlı)"));
-        missing = SmallButton("Eksik", () => OpenFlag("missing", "Hangi bilgi eksik? (isteğe bağlı)"));
         SmallButton("Kopyala", () =>
         {
             try { Clipboard.SetText(r.Answer ?? ""); Toast?.Invoke("Panoya kopyalandı", false); }
             catch (Exception) { Toast?.Invoke("Kopyalanamadı", true); }
         });
-        _wrongButton = wrong;
-        _missingButton = missing;
-    }
-
-    private PillButton? _wrongButton;
-    private PillButton? _missingButton;
-
-    private void OpenFlag(string flag, string placeholder)
-    {
-        _flag = flag;
-        _comment.PlaceholderText = placeholder;
-        _commentHost.Visible = _commentSave.Visible = true;
-        Relayout();
-        _comment.Focus();
-    }
-
-    private void SaveFlag()
-    {
-        if (Result is null || _flag is null) return;
-        var error = SendFeedback?.Invoke(new FeedbackInput
-        {
-            QueryId = QueryId, Target = "response", ResponseId = Result.ResponseId,
-            IsWrong = _flag == "wrong", IsMissing = _flag == "missing", Comment = _comment.Text,
-        });
-        if (error is not null) { Toast?.Invoke(error, true); return; }
-        (_flag == "wrong" ? _wrongButton : _missingButton)!.Pressed = true;
-        _comment.Text = "";
-        _commentHost.Visible = _commentSave.Visible = false;
-        _flag = null;
-        Toast?.Invoke("Geri bildiriminiz kaydedildi", false);
-        Relayout();
     }
 
     private void AddRecoveryButtons(ProviderResult r, ProviderConfig? config)
@@ -282,15 +243,6 @@ internal sealed class AnswerCard : RoundedPanel
         {
             _buttons.SetBounds(p, y, inner, 0);
         }
-        if (_commentHost.Visible)
-        {
-            var saveW = _commentSave.Width;
-            _commentHost.SetBounds(p, y, inner - saveW - Theme.S(8), Theme.S(40));
-            _comment.SetBounds(Theme.S(10), Theme.S(11), _commentHost.Width - Theme.S(20), Theme.S(20));
-            _commentSave.Location = new Point(Width - p - saveW, y + (Theme.S(40) - _commentSave.Height) / 2);
-            y = _commentHost.Bottom + Theme.S(8);
-        }
-
         var newHeight = y + p - Theme.S(6);
         if (Height != newHeight)
         {

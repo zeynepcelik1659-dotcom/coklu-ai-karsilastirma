@@ -80,12 +80,6 @@ public sealed class Conflict
     [JsonPropertyName("sistemler")] public List<string> Sistemler { get; set; } = new();
 }
 
-public sealed class MissingInfo
-{
-    [JsonPropertyName("sistem")] public string Sistem { get; set; } = "";
-    [JsonPropertyName("eksik")] public string Eksik { get; set; } = "";
-}
-
 public sealed class Consistency
 {
     [JsonPropertyName("puan")] public int? Puan { get; set; }
@@ -97,7 +91,6 @@ public sealed class ComparisonResult
     [JsonPropertyName("ortak_noktalar")] public List<CommonPoint> OrtakNoktalar { get; set; } = new();
     [JsonPropertyName("farkli_gorusler")] public List<DifferentView> FarkliGorusler { get; set; } = new();
     [JsonPropertyName("celiskiler")] public List<Conflict> Celiskiler { get; set; } = new();
-    [JsonPropertyName("eksik_bilgiler")] public List<MissingInfo> EksikBilgiler { get; set; } = new();
     [JsonPropertyName("tutarlilik")] public Consistency Tutarlilik { get; set; } = new();
     [JsonPropertyName("ortak_cevap")] public string OrtakCevap { get; set; } = "";
 }
@@ -133,16 +126,14 @@ public sealed class FeedbackInput
     public long? ResponseId { get; set; }
     public int? Vote { get; set; }                  // -1 veya 1
     public int? Rating { get; set; }                // 1-5
-    public bool IsWrong { get; set; }
-    public bool IsMissing { get; set; }
     public string? Comment { get; set; }
 }
 
 public sealed record FeedbackItem(long Id, long QueryId, string Target, string? ProviderName, int? Vote, int? Rating,
-    bool IsWrong, bool IsMissing, string? Comment, string CreatedAt, string Question);
+    string? Comment, string CreatedAt, string Question);
 
 public sealed record ProviderStat(string ProviderId, string ProviderName, int Total, int Success, long? AvgMs,
-    int Likes, int Dislikes, int Wrong, int Missing);
+    int Likes, int Dislikes);
 
 public sealed record StatsSummary(List<ProviderStat> Providers, int SummaryRatingCount, double? SummaryAvgRating,
     int QueryCount, int FeedbackCount);

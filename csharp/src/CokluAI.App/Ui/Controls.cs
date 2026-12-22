@@ -530,6 +530,15 @@ internal sealed class KpiTile : PaintedControl
         using var path = Theme.Rounded(r, Theme.S(12));
         using (var fill = new SolidBrush(Theme.Surface)) g.FillPath(fill, path);
         using (var pen = new Pen(Theme.Border)) g.DrawPath(pen, path);
+        if (Height >= Theme.S(130))
+        {
+            // yuksek kutucuk (karsilastirma bolumu): buyuk sayi ve altinda aciklamasi ortada
+            var mid = Height / 2;
+            const TextFormatFlags center = TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+            TextRenderer.DrawText(g, Value, Theme.Bold(36), new Rectangle(0, mid - Theme.S(52), Width, Theme.S(68)), Accent, center | TextFormatFlags.VerticalCenter);
+            TextRenderer.DrawText(g, Label, Theme.Font(10.5f), new Rectangle(0, mid + Theme.S(20), Width, Theme.S(26)), Theme.Muted, center);
+            return;
+        }
         TextRenderer.DrawText(g, Value, Theme.Bold(20), new Rectangle(Theme.S(16), Theme.S(10), Width - Theme.S(20), Theme.S(40)),
             Accent, TextFormatFlags.NoPrefix);
         TextRenderer.DrawText(g, Label, Theme.Font(9), new Rectangle(Theme.S(16), Theme.S(50), Width - Theme.S(20), Theme.S(24)),

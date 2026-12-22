@@ -92,7 +92,6 @@ public sealed class TestContext : IDisposable
           "ortak_noktalar": [{"madde": "Ortak bilgi", "destekleyenler": ["Sistem A", "sistem b"]}],
           "farkli_gorusler": [],
           "celiskiler": [{"konu": "Sayi", "aciklama": "A 5 diyor, B 6 diyor", "sistemler": ["Sistem A", "Sistem B"]}],
-          "eksik_bilgiler": [],
           "tutarlilik": {"puan": 82, "aciklama": "Buyuk olcude uyumlu"},
           "ortak_cevap": "Birlesik cevap metni"
         }

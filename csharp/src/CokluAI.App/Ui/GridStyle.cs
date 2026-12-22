@@ -19,5 +19,6 @@ internal static class GridStyle
         cells.Padding = new Padding(Theme.S(8));
         grid.DefaultCellStyle = cells;
         Theme.DarkScrollbars(grid);
+        foreach (var bar in grid.Controls.OfType<ScrollBar>()) Theme.DarkScrollbars(bar); // tablonun kendi kaydirma cubuklari
     }
 }

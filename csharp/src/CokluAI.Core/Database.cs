@@ -54,8 +54,6 @@ public sealed class Database
             response_id  INTEGER REFERENCES responses(id) ON DELETE CASCADE,
             vote         INTEGER CHECK (vote IN (-1, 1)),
             rating       INTEGER CHECK (rating BETWEEN 1 AND 5),
-            is_wrong     INTEGER NOT NULL DEFAULT 0,
-            is_missing   INTEGER NOT NULL DEFAULT 0,
             comment      TEXT,
             created_at   TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
         );
@@ -146,7 +144,7 @@ public sealed class Database
         if (fb.Rating is < 1 or > 5) throw new ArgumentException("Puan 1 ile 5 arasında olmalı.");
         var comment = (fb.Comment ?? "").Trim();
         if (comment.Length > 2000) throw new ArgumentException("Yorum en fazla 2000 karakter olabilir.");
-        if (fb.Vote is null && fb.Rating is null && !fb.IsWrong && !fb.IsMissing && comment.Length == 0)
+        if (fb.Vote is null && fb.Rating is null && comment.Length == 0)
             throw new ArgumentException("Geri bildirim boş olamaz.");
 
         using var conn = Open();
@@ -165,12 +163,11 @@ public sealed class Database
 
         return Insert(conn,
             """
-            INSERT INTO feedback (query_id, target, response_id, vote, rating, is_wrong, is_missing, comment)
-            VALUES ($qid, $target, $rid, $vote, $rating, $wrong, $missing, $comment)
+            INSERT INTO feedback (query_id, target, response_id, vote, rating, comment)
+            VALUES ($qid, $target, $rid, $vote, $rating, $comment)
             """,
             ("$qid", fb.QueryId), ("$target", fb.Target), ("$rid", responseId), ("$vote", fb.Vote),
-            ("$rating", fb.Rating), ("$wrong", fb.IsWrong ? 1 : 0), ("$missing", fb.IsMissing ? 1 : 0),
-            ("$comment", comment.Length == 0 ? null : comment));
+            ("$rating", fb.Rating), ("$comment", comment.Length == 0 ? null : comment));
     }
 
     // ------------------------------------------------------------------ okuma
@@ -270,7 +267,6 @@ public sealed class Database
             list.Add(new FeedbackItem(
                 r.GetInt64(r.GetOrdinal("id")), r.GetInt64(r.GetOrdinal("query_id")), r.GetString(r.GetOrdinal("target")),
                 Str(r, "provider_name"), (int?)Long(r, "vote"), (int?)Long(r, "rating"),
-                r.GetInt64(r.GetOrdinal("is_wrong")) == 1, r.GetInt64(r.GetOrdinal("is_missing")) == 1,
                 Str(r, "comment"), r.GetString(r.GetOrdinal("created_at")), r.GetString(r.GetOrdinal("question"))));
         }
         return list;
@@ -290,11 +286,7 @@ public sealed class Database
                           (SELECT COUNT(*) FROM feedback f JOIN responses x ON x.id = f.response_id
                             WHERE x.provider_id = r.provider_id AND f.vote = 1) AS likes,
                           (SELECT COUNT(*) FROM feedback f JOIN responses x ON x.id = f.response_id
-                            WHERE x.provider_id = r.provider_id AND f.vote = -1) AS dislikes,
-                          (SELECT COUNT(*) FROM feedback f JOIN responses x ON x.id = f.response_id
-                            WHERE x.provider_id = r.provider_id AND f.is_wrong = 1) AS wrong,
-                          (SELECT COUNT(*) FROM feedback f JOIN responses x ON x.id = f.response_id
-                            WHERE x.provider_id = r.provider_id AND f.is_missing = 1) AS missing
+                            WHERE x.provider_id = r.provider_id AND f.vote = -1) AS dislikes
                    FROM responses r GROUP BY r.provider_id ORDER BY r.provider_name
                    """))
         using (var r = cmd.ExecuteReader())
@@ -302,7 +294,7 @@ public sealed class Database
             while (r.Read())
             {
                 providers.Add(new ProviderStat(r.GetString(0), r.GetString(1), r.GetInt32(2), r.GetInt32(3),
-                    r.IsDBNull(4) ? null : r.GetInt64(4), r.GetInt32(5), r.GetInt32(6), r.GetInt32(7), r.GetInt32(8)));
+                    r.IsDBNull(4) ? null : r.GetInt64(4), r.GetInt32(5), r.GetInt32(6)));
             }
         }
 

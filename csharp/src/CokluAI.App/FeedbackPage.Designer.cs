@@ -46,8 +46,6 @@
             this.colAvg = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLikes = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDislikes = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colWrong = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colMissing = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlList = new CokluAI.App.Ui.RoundedPanel();
             this.lblListTitle = new System.Windows.Forms.Label();
             this.dgvList = new System.Windows.Forms.DataGridView();
@@ -181,9 +179,7 @@
             this.colRate,
             this.colAvg,
             this.colLikes,
-            this.colDislikes,
-            this.colWrong,
-            this.colMissing});
+            this.colDislikes});
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(22, 26, 35);
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(232, 234, 242);
@@ -238,20 +234,6 @@
             this.colDislikes.HeaderText = "Beğenmeme";
             this.colDislikes.Name = "colDislikes";
             this.colDislikes.ReadOnly = true;
-            // 
-            // colWrong
-            // 
-            this.colWrong.FillWeight = 8F;
-            this.colWrong.HeaderText = "Hatalı";
-            this.colWrong.Name = "colWrong";
-            this.colWrong.ReadOnly = true;
-            // 
-            // colMissing
-            // 
-            this.colMissing.FillWeight = 8F;
-            this.colMissing.HeaderText = "Eksik";
-            this.colMissing.Name = "colMissing";
-            this.colMissing.ReadOnly = true;
             // 
             // pnlList
             // 
@@ -394,8 +376,6 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colAvg;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLikes;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDislikes;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colWrong;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colMissing;
         private CokluAI.App.Ui.RoundedPanel pnlList;
         private System.Windows.Forms.Label lblListTitle;
         private System.Windows.Forms.DataGridView dgvList;

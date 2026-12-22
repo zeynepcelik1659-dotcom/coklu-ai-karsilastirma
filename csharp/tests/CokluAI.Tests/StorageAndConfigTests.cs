@@ -19,13 +19,13 @@ public class StorageAndConfigTests
         Assert.Throws<ArgumentException>(() => t.Db.AddFeedback(new FeedbackInput { QueryId = queryId, Target = "summary", Rating = 9 }));
 
         t.Db.AddFeedback(new FeedbackInput { QueryId = queryId, Target = "response", ResponseId = responseId, Vote = 1 });
-        t.Db.AddFeedback(new FeedbackInput { QueryId = queryId, Target = "response", ResponseId = responseId, IsMissing = true, Comment = "Ornek eksik" });
+        t.Db.AddFeedback(new FeedbackInput { QueryId = queryId, Target = "response", ResponseId = responseId, Vote = -1, Comment = "Ornek yorum" });
         t.Db.AddFeedback(new FeedbackInput { QueryId = queryId, Target = "summary", Rating = 4 });
 
         var stats = t.Db.GetStats();
         var a = stats.Providers.Single(p => p.ProviderId == "a");
         Assert.Equal(1, a.Likes);
-        Assert.Equal(1, a.Missing);
+        Assert.Equal(1, a.Dislikes);
         Assert.Equal(1200, a.AvgMs);
         Assert.Equal(4, stats.SummaryAvgRating);
         Assert.Equal(3, t.Db.ListFeedback().Count);

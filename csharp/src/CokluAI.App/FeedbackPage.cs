@@ -41,7 +41,7 @@ internal sealed partial class FeedbackPage : UserControl
         {
             var rate = p.Total > 0 ? (int)Math.Round(100.0 * p.Success / p.Total) : 0;
             var i = dgvStats.Rows.Add(p.ProviderName, $"%{rate}  ({p.Success}/{p.Total})", Theme.Seconds(p.AvgMs) is { Length: > 0 } s ? s : "—",
-                p.Likes, p.Dislikes, p.Wrong, p.Missing);
+                p.Likes, p.Dislikes);
             dgvStats.Rows[i].Tag = p;
             dgvStats.Rows[i].Cells[colName.Index].Style.ForeColor = _main.ColorOf(p.ProviderId);
         }
@@ -54,8 +54,6 @@ internal sealed partial class FeedbackPage : UserControl
             if (f.Vote == 1) parts.Add("Beğendi");
             if (f.Vote == -1) parts.Add("Beğenmedi");
             if (f.Rating is int r) parts.Add(new string('★', r));
-            if (f.IsWrong) parts.Add("Hatalı");
-            if (f.IsMissing) parts.Add("Eksik");
             dgvList.Rows.Add(f.CreatedAt, target, string.Join(", ", parts), f.Comment ?? "", f.Question);
         }
         Relayout();
