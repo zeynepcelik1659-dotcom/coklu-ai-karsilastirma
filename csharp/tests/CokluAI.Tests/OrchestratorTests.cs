@@ -75,6 +75,23 @@ public class OrchestratorTests
     }
 
     [Fact]
+    public async Task Soruda_hata_veren_sistem_ortak_cevapta_sona_birakilir()
+    {
+        // Ayardaki sira a, b. "a" soruya cevap veremiyor; ortak cevap beklemeden "b"den istenmeli.
+        using var t = new TestContext((req, body, _) => Task.FromResult(req.RequestUri!.Host switch
+        {
+            "a.test" => Json(503, "{}"),
+            "b.test" when IsSummaryRequest(body) => Chat(ValidSummary),
+            _ => Chat("cevap"),
+        }));
+        var events = await Run(t, "Soru?", "a", "b", "c");
+        var summary = events.Single(e => e.Type == QueryEventType.Summary).Summary!;
+        Assert.Equal("success", summary.Status);
+        Assert.StartsWith("Sistem B", summary.Model);
+        Assert.DoesNotContain(t.Handler.Calls, c => c.Request.RequestUri!.Host == "a.test" && IsSummaryRequest(c.Body));
+    }
+
+    [Fact]
     public async Task Bos_cevap_algilanir()
     {
         using var t = new TestContext((_, _, _) => Task.FromResult(Chat("   ")));

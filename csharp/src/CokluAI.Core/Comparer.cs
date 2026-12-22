@@ -14,7 +14,7 @@ namespace CokluAI.Core;
 public sealed class Comparer
 {
     public const int MaxCharsPerAnswer = 4000;   // cok uzun cevaplar kirpilir (servis limitleri icin)
-    public const int SummaryTimeout = 120;
+    public const int SummaryTimeout = 60;        // ortak cevap icin zaman asimi siniri (sn); normalde 5-12 sn surer
 
     public const string SystemText =
         "Sen tarafsız bir karşılaştırma uzmanısın. Sana bir soru ve farklı yapay zekâ " +
@@ -196,10 +196,14 @@ public sealed class Comparer
             return summary;
         }
 
+        // Sira SUMMARY_PROVIDERS ayarindan gelir. Bu soruda az once hata veren sistem buyuk olasilikla
+        // yine cevap veremez; kullanici bosuna beklemesin diye sona birakilir (OrderBy sirayi korur).
         var providers = _settings.LoadProviders().ToDictionary(p => p.Id);
+        var failed = results.Where(r => !r.IsSuccess).Select(r => r.ProviderId).ToHashSet();
         var candidates = _settings.SummaryProviders
             .Where(id => providers.TryGetValue(id, out var p) && p.IsUsable(_settings.Env))
             .Select(id => providers[id])
+            .OrderBy(p => failed.Contains(p.Id))
             .ToList();
         if (candidates.Count == 0)
         {
