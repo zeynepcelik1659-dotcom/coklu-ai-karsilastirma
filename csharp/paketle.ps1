@@ -6,6 +6,8 @@
 #   KURULUM.txt -> baska bilgisayarda calistirma adimlari
 #
 # Pakete GIRMEYENLER: bin, obj, publish, data, logs ve - aksi istenmedikce - .env (API anahtarlari).
+# Paketi alan kisinin isine yaramayan paketle.bat, paketle.ps1 ve .gitignore da girmez;
+# KURULUM.txt yalnizca en uste konur.
 #
 # Kullanim:
 #   paketle.bat                 anahtarsiz paket (GitHub'a da konabilir)
@@ -50,11 +52,12 @@ Copy-Item "$publish\CokluAI.exe", "$publish\providers.json", "$publish\.env.exam
 
 # Kaynak kod: derleme ciktilari ve gizli dosyalar haric
 $skipDirs = @('bin', 'obj', 'publish', '.vs', 'data', 'logs', 'TestResults')
+$skipFiles = @('.env', '.gitignore', 'paketle.bat', 'paketle.ps1', 'KURULUM.txt')
 Get-ChildItem $csharp -Recurse -File -Force | ForEach-Object {
     $rel = $_.FullName.Substring($csharp.Length + 1)
     $parts = $rel -split '\\'
     if ($parts | Where-Object { $skipDirs -contains $_ }) { return }
-    if ($_.Name -eq '.env' -or $_.Name -like '*.user' -or $_.Name -like '*.suo') { return }
+    if ($skipFiles -contains $_.Name -or $_.Name -like '*.user' -or $_.Name -like '*.suo') { return }
     $dest = Join-Path "$top\KaynakKod" $rel
     New-Item -ItemType Directory -Force (Split-Path $dest -Parent) | Out-Null
     Copy-Item $_.FullName $dest

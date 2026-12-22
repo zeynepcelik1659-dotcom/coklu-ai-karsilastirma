@@ -128,7 +128,6 @@ ANAHTARLI PAKET Mİ, ANAHTARSIZ MI?
 7) Testler: Test → Test Gezgini → "Tümünü Çalıştır" (35 test; gerçek API
    çağrısı yapmaz, anahtar ve internet gerektirmez).
    Komut satırından: dotnet test
-8) Exe'yi ve teslim zip'ini yeniden üretmek için: KaynakKod\paketle.bat
 
 
 5. API ANAHTARLARI (anahtarsız pakette veya anahtar çalışmazsa)
