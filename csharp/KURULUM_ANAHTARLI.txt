@@ -29,9 +29,10 @@ Bölüm 6'dadır.
 
 API ANAHTARLARI HAZIRDIR
 ------------------------
-Programın yapay zekâlara bağlanması için gereken API anahtarları bu pakete
-eklenmiştir. Anahtar almanız veya girmeniz GEREKMEZ; iki yol da doğrudan
-çalışır.
+Programın yapay zekâlara bağlanması için gereken ücretsiz platformların API
+anahtarları bu pakete eklenmiştir. Anahtar almanız veya girmeniz GEREKMEZ.
+Ücretli platformlar için ise uygulama içerisinde sizi API KEY almaya
+yönlendirecek sayfalar bulunmaktadır; iki yol da doğrudan çalışır.
 - Anahtarlar Uygulama ve KaynakKod klasörlerindeki ".env" dosyalarındadır.
   Lütfen bu dosyaları silmeyin, taşımayın ve adlarını değiştirmeyin.
 - Anahtarlar öğrenciye aittir ve yalnızca bu değerlendirme için verilmiştir;
