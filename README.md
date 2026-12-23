@@ -12,8 +12,6 @@ Aynı uygulamanın iki sürümü vardır:
 | **Web** | Python, FastAPI, SQLite; bilgisayarınızda çalışır, tarayıcıda açılır | `app/`, `static/` |
 | **Masaüstü** | C#, .NET 8, Windows Forms | `csharp/` |
 
-Ayrıntılı kurulum ve kullanım anlatımı Word dokümanlarındadır: `docs/` klasörü.
-
 | Web sürümü | Masaüstü sürümü |
 |---|---|
 | ![Web sürümünün soru ekranı](docs/gorseller/web-ana.png) | ![Masaüstü sürümünün soru ekranı](docs/gorseller/csharp-ana.png) |
@@ -46,7 +44,7 @@ Ayrı bir web sunucusu (Apache vb.) veya veritabanı sunucusu **gerekmez**
 
 1. `kurulum.bat` dosyasına çift tıklayın.
 2. Oluşan `.env` dosyasını Not Defteri ile açıp API anahtarlarınızı yazın.
-3. `baslat.bat` dosyasına çift tıklayın. Tarayıcı otomatik açılır: http://127.0.0.1:8000
+3. `baslat.bat` dosyasına çift tıklayın. Tarayıcı otomatik açılır: http://127.0.0.1:8000 (bu port doluysa sıradaki boş port kullanılır)
 
 macOS / Linux: `./kurulum.sh`, ardından `./baslat.sh`
 
@@ -61,19 +59,6 @@ dotnet run --project src/CokluAI.App
 
 Visual Studio ile: `csharp/CokluAI.sln` dosyasını açıp F5'e basın. Anahtarlar uygulama içinden,
 sistem kartına tıklanarak eklenir. Çekirdek (`CokluAI.Core`) arayüzden ayrıdır ve kendi testleri vardır.
-
-## Başka bilgisayara taşıma
-
-```
-paketle.bat                  -> teslim\CokluAI_teslim_<tarih>.zip (API anahtarı içermez)
-paketle.bat --anahtarlarla   -> .env de eklenir; anahtarlarınız pakette olur, herkese açık paylaşmayın
-```
-
-Anahtarlı pakete `.env` dosyasının yalnızca uygulamanın kullandığı anahtarları konur.
-Paket `.venv`, `data` ve `logs` içermez; karşı bilgisayarda zip kısa bir yola çıkarılır,
-`kurulum.bat` ve `baslat.bat` çalıştırılır. Proje `.venv` ile kopyalanmış olsa bile
-kurulum bozuk sanal ortamı algılayıp yeniden oluşturur. 8000 portu doluysa uygulama
-sıradaki boş portu kullanır.
 
 ## API anahtarları
 
@@ -115,7 +100,7 @@ app/
 static/            Arayüz (HTML, CSS, JavaScript)
 tests/             Otomatik testler (web sürümü)
 csharp/            C# masaüstü sürümü: src/CokluAI.App (arayüz), src/CokluAI.Core (çekirdek), tests
-docs/              Word dokümanları ve ekran görüntüleri
+docs/gorseller/    Ekran görüntüleri
 providers.json     Yapay zekâ sistemleri listesi
 .env.example       Anahtar şablonu (.env dosyasına kopyalanır)
 kurulum.bat        Windows kurulumu
