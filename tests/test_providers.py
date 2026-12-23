@@ -43,6 +43,18 @@ def test_basarili_cevap_ve_dusunme_etiketi_temizlenir():
 
 
 @respx.mock
+def test_cevap_uzunlugu_siniri_yalnizca_tanimli_sistemlere_gonderilir():
+    # Cloudflare max_tokens yazilmazsa cevabi ~256 token'da keser; OpenAI'nin yeni modelleri
+    # ise bu alani reddeder. Bu yuzden yalnizca providers.json'da tanimli olan sisteme gider.
+    route_a = respx.post("https://a.test/v1/chat/completions").mock(return_value=chat_response("A"))
+    route_b = respx.post("https://b.test/v1/chat/completions").mock(return_value=chat_response("B"))
+    run(ask_once("a"))
+    run(ask_once("b"))
+    assert "max_tokens" not in json.loads(route_a.calls.last.request.content)
+    assert json.loads(route_b.calls.last.request.content)["max_tokens"] == 2048
+
+
+@respx.mock
 def test_kota_doldu_429():
     respx.post("https://a.test/v1/chat/completions").mock(
         return_value=httpx.Response(429, headers={"retry-after": "30"}, json={"error": {"message": "limit"}}))

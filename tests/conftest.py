@@ -15,7 +15,7 @@ TEST_PROVIDERS = [
     {"id": "a", "name": "Sistem A", "company": "Test", "model": "model-a",
      "base_url": "https://a.test/v1", "api_key_env": "TEST_KEY_A", "supports_json": True},
     {"id": "b", "name": "Sistem B", "company": "Test", "model": "model-b",
-     "base_url": "https://b.test/v1", "api_key_env": "TEST_KEY_B"},
+     "base_url": "https://b.test/v1", "api_key_env": "TEST_KEY_B", "max_tokens": 2048},
     {"id": "c", "name": "Sistem C", "company": "Test", "model": "model-c",
      "base_url": "https://c.test/v1", "api_key_env": "TEST_KEY_C"},
     {"id": "d", "name": "Sistem D", "company": "Test", "model": "model-d",

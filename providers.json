@@ -42,7 +42,8 @@
       "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=llama-3.3&per_page=20",
       "api_key_env": "CLOUDFLARE_API_TOKEN",
       "color": "#0ea5e9",
-      "timeout": 60
+      "timeout": 60,
+      "max_tokens": 2048
     },
     {
       "id": "mistral",
@@ -53,7 +54,8 @@
       "health_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/models/search?search=mistral-small&per_page=20",
       "api_key_env": "CLOUDFLARE_API_TOKEN",
       "color": "#f97316",
-      "timeout": 60
+      "timeout": 60,
+      "max_tokens": 2048
     },
     {
       "id": "ollama",
