@@ -1,10 +1,24 @@
 # Çoklu AI Karşılaştırma
 
 Bir soruyu birkaç yapay zekâya aynı anda soran, her cevabı ayrı kartta gösteren,
-ardından cevapları karşılaştırıp tek bir ortak cevap oluşturan web uygulaması.
-Uygulama bilgisayarınızda çalışır ve tarayıcıda açılır.
+ardından cevapları karşılaştırıp tek bir ortak cevap oluşturan uygulama.
 
-Ayrıntılı kurulum ve kullanım anlatımı Word dokümanındadır: `docs/` klasörü.
+![Cevapların karşılaştırması: tutarlılık puanı ve hangi sistemin hangi noktada hemfikir olduğu](docs/gorseller/csharp-karsilastirma.png)
+
+Aynı uygulamanın iki sürümü vardır:
+
+| Sürüm | Teknoloji | Klasör |
+|---|---|---|
+| **Web** | Python, FastAPI, SQLite; bilgisayarınızda çalışır, tarayıcıda açılır | `app/`, `static/` |
+| **Masaüstü** | C#, .NET 8, Windows Forms | `csharp/` |
+
+Ayrıntılı kurulum ve kullanım anlatımı Word dokümanlarındadır: `docs/` klasörü.
+
+| Web sürümü | Masaüstü sürümü |
+|---|---|
+| ![Web sürümünün soru ekranı](docs/gorseller/web-ana.png) | ![Masaüstü sürümünün soru ekranı](docs/gorseller/csharp-ana.png) |
+| **Yapay zekâların ayrı cevapları** | **Ortak cevap** |
+| ![Cevap kartları](docs/gorseller/csharp-cevaplar.png) | ![Ortak cevap ve yararlanılan sistemler](docs/gorseller/csharp-ortak-cevap.png) |
 
 ## Nasıl çalışır?
 
@@ -18,7 +32,7 @@ Ayrıntılı kurulum ve kullanım anlatımı Word dokümanındadır: `docs/` kla
 
 Yapay zekâlar birbiriyle haberleşmez; bütün işlemleri merkezi uygulama yönetir.
 
-## Gereksinimler
+## Gereksinimler (web sürümü)
 
 - Python 3.11 veya daha yeni (https://www.python.org/downloads/)
   Kurulumda **"Add python.exe to PATH"** kutusunu işaretleyin.
@@ -28,7 +42,7 @@ Yapay zekâlar birbiriyle haberleşmez; bütün işlemleri merkezi uygulama yön
 Ayrı bir web sunucusu (Apache vb.) veya veritabanı sunucusu **gerekmez**
 (sunucu: Uvicorn, veritabanı: SQLite dosyası `data/app.db`).
 
-## Kurulum (Windows)
+## Web sürümünü kurma (Windows)
 
 1. `kurulum.bat` dosyasına çift tıklayın.
 2. Oluşan `.env` dosyasını Not Defteri ile açıp API anahtarlarınızı yazın.
@@ -36,11 +50,23 @@ Ayrı bir web sunucusu (Apache vb.) veya veritabanı sunucusu **gerekmez**
 
 macOS / Linux: `./kurulum.sh`, ardından `./baslat.sh`
 
-## Başka bilgisayara / hocaya teslim
+## Masaüstü (C#) sürümü
+
+Gereken: Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) ya da Visual Studio 2022.
+
+```powershell
+cd csharp
+dotnet run --project src/CokluAI.App
+```
+
+Visual Studio ile: `csharp/CokluAI.sln` dosyasını açıp F5'e basın. Anahtarlar uygulama içinden,
+sistem kartına tıklanarak eklenir. Çekirdek (`CokluAI.Core`) arayüzden ayrıdır ve kendi testleri vardır.
+
+## Başka bilgisayara taşıma
 
 ```
 paketle.bat                  -> teslim\CokluAI_teslim_<tarih>.zip (API anahtarı içermez)
-paketle.bat --anahtarlarla   -> .env de eklenir; YALNIZCA hocaya özel teslim için
+paketle.bat --anahtarlarla   -> .env de eklenir; anahtarlarınız pakette olur, herkese açık paylaşmayın
 ```
 
 Anahtarlı pakete `.env` dosyasının yalnızca uygulamanın kullandığı anahtarları konur.
@@ -70,6 +96,7 @@ Yeni bir yapay zekâ eklemek için `providers.json` dosyasına bir kayıt ekleme
 ```
 .venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m pytest
+dotnet test csharp/CokluAI.sln
 ```
 
 Testlerde yapay zekâ servisleri taklit edilir (internete istek gitmez). Bu taklit cevaplar
@@ -86,7 +113,9 @@ app/
   db.py            SQLite veritabanı (sorgular, cevaplar, ortak cevaplar, geri bildirimler)
   main.py          Web sunucusu ve API uçları
 static/            Arayüz (HTML, CSS, JavaScript)
-tests/             Otomatik testler
+tests/             Otomatik testler (web sürümü)
+csharp/            C# masaüstü sürümü: src/CokluAI.App (arayüz), src/CokluAI.Core (çekirdek), tests
+docs/              Word dokümanları ve ekran görüntüleri
 providers.json     Yapay zekâ sistemleri listesi
 .env.example       Anahtar şablonu (.env dosyasına kopyalanır)
 kurulum.bat        Windows kurulumu
